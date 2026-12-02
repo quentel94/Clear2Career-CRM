@@ -1,0 +1,1256 @@
+<title>Clear2Career CRM</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: Clear2Career navy brand band, sticky voice bar, then six views. Focus (one next move) opens first. */
+:root{
+  --bg:#f4f4f5; --panel:#ffffff; --ink:#1c1c1c; --muted:#5f6470; --line:#e3e5ea;
+  --navy:#0f2c69; --navy-ink:#ffffff; --navy-soft:#c9d4e6;
+  --accent:#e2702a; --accent-ink:#ffffff; --accent-soft:#fde9da;
+  --heat:linear-gradient(120deg,#fc913a 0%,#db6a2a 100%);
+  --blue:#2f5fd8;
+  --good:#2f7d4f; --warn:#b7791f; --bad:#c23b3b;
+  --display:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1724; --panel:#172234; --ink:#eef1f6; --muted:#9aa6b8; --line:#26344a;
+  --navy:#0a1220; --navy-ink:#ffffff; --navy-soft:#8fa3c2;
+  --accent:#f5883e; --accent-ink:#1a0f06; --accent-soft:#3a2614; --blue:#7ea2ff;
+  --good:#5fbf86; --warn:#e2ab4f; --bad:#ee7a7a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1724; --panel:#172234; --ink:#eef1f6; --muted:#9aa6b8; --line:#26344a;
+  --navy:#0a1220; --navy-ink:#ffffff; --navy-soft:#8fa3c2;
+  --accent:#f5883e; --accent-ink:#1a0f06; --accent-soft:#3a2614; --blue:#7ea2ff;
+  --good:#5fbf86; --warn:#e2ab4f; --bad:#ee7a7a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14.5px;line-height:1.5}
+.band{background:var(--navy);color:var(--navy-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.band-in{max-width:1280px;margin:0 auto;padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo-chip{background:#fff;border-radius:12px;padding:6px 10px;display:inline-flex;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.brand img{height:40px;width:auto;max-width:200px;object-fit:contain;display:block}
+.wordmark{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.02em;color:var(--navy-ink)}
+.wordmark b{background:var(--heat);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy-soft);border-left:1px solid rgba(255,255,255,.2);padding-left:12px}
+.logo-btn{background:transparent;border:1px dashed rgba(255,255,255,.35);color:var(--navy-soft);font-size:12px;padding:5px 10px}
+.band .stats .stat span{color:var(--navy-soft)}
+.wrap{max-width:1280px;margin:0 auto;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:none}
+h1{font-family:var(--display);font-size:28px;margin:0;text-wrap:balance}
+h1 b{color:var(--accent)}
+h2.sec{font-family:var(--display);font-size:18px;margin:4px 0 10px}
+.sub{color:var(--muted);margin:2px 0 0}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.stat{display:flex;flex-direction:column}
+.stat strong{font-family:var(--display);font-size:20px}
+.stat span{color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.cmd{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:-36px 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.cmd textarea{flex:1 1 320px;min-width:0;resize:none;height:44px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px;font-weight:500}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--heat);color:#fff;border-color:transparent;font-weight:700}
+button.primary:hover{filter:brightness(1.05)}
+/* Focus view */
+.focus{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.focus{grid-template-columns:1fr}}
+.next{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.next::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--heat)}
+.eyebrow{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.next h2{font-family:var(--display);font-weight:800;font-size:clamp(22px,3.2vw,30px);line-height:1.15;margin:0;text-wrap:balance}
+.next .why{color:var(--muted);font-size:15px;margin:0;max-width:60ch}
+.next .acts{display:flex;gap:8px;flex-wrap:wrap}
+.next .count{font-size:12.5px;color:var(--muted)}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel h3{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.queue{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.queue li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:13.5px;align-items:start}
+.queue .num{width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12px;display:grid;place-items:center}
+.queue li.done{opacity:.45;text-decoration:line-through}
+.timer{display:flex;align-items:center;gap:14px}
+.ring{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.ring span{width:60px;height:60px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:800;font-variant-numeric:tabular-nums}
+.strat{font-size:13.5px;display:flex;flex-direction:column;gap:8px}
+.strat ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.strat .avoid{color:var(--muted);font-size:12.5px}
+.wins{display:flex;gap:6px;flex-wrap:wrap}
+.win{font-size:12px;background:var(--accent-soft);border-radius:999px;padding:3px 9px}
+button.small{padding:5px 10px;font-size:12.5px;border-radius:8px}
+button.mic{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+button.mic.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--accent-soft)}}
+@media (prefers-reduced-motion:reduce){button.mic.on{animation:none}}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+a{color:var(--accent)}
+.reply{width:100%;font-size:13px;color:var(--muted)}
+.reply:empty{display:none}
+.hint{font-size:12px;color:var(--muted)}
+.cmd .hint{width:100%}
+.cmd .hint:empty{display:none}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+nav.tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:10px 14px;color:var(--muted);white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,textarea{font:inherit;color:var(--ink)}
+.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:color-mix(in srgb,var(--panel) 55%,var(--bg));border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.col h3{margin:0 0 2px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left}
+.card:hover{border-color:var(--accent)}
+.n{font-weight:600}
+.o{color:var(--muted);font-size:12.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+.chip.line{background:transparent;border:1px solid var(--line)}
+.chip.life{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+.chip.fit-great{background:#dff3e6;color:#1f6b3c;font-weight:700}.chip.fit-good{background:#e3ebfb;color:#1d4aa8;font-weight:700}.chip.fit-maybe{background:#fdf0d6;color:#8a5a0b;font-weight:700}.chip.fit-no{background:#f9e0e0;color:#9b2c2c;font-weight:700}
+.fitbox{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.fitbox .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fitbox .big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.fitbox ul{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.fitbox .pro li::marker{color:var(--good)}.fitbox .con li::marker{color:var(--bad)}
+.due{font-size:12px;font-variant-numeric:tabular-nums}
+.due.over{color:var(--bad);font-weight:600}.due.today{color:var(--warn);font-weight:600}
+.empty{color:var(--muted);font-size:12.5px;padding:6px 2px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--accent-soft)}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.box .meta{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.box textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);resize:vertical}
+.box select,.box input{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel)}
+.fit{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.fit small{font-family:var(--body);font-size:12px;color:var(--muted)}
+.people{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.compose{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px}
+.compose .full{grid-column:1/-1}
+@media (max-width:640px){.compose{grid-template-columns:1fr}}
+.emails{display:flex;flex-direction:column;gap:8px}
+.email{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;cursor:pointer}
+.email:hover{border-color:var(--accent)}
+.email .st{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.st.Draft{color:var(--warn)}.st.Sent{color:var(--good)}.st.Received{color:var(--accent)}
+.email .body{grid-column:2/4;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--panel);color:var(--ink);width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dlg{padding:16px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{font-family:var(--display);margin:0;font-size:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+label input,label select,label textarea{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+.timeline{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow:auto}
+.ev{font-size:13px;border-left:2px solid var(--line);padding-left:8px}
+.ev.mail{border-left-color:var(--accent)}
+.ev time{color:var(--muted);font-size:11.5px;display:block}
+.actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.confirm{display:inline-flex;gap:8px;align-items:center;color:var(--bad);font-size:13px;flex-wrap:wrap}
+.banner{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:12px;color:var(--muted)}
+/* ===== App shell (redesign) ===== */
+body{background:var(--shell);margin:0}
+:root{--shell:#eef1f7;--side:#0b1f4d;--side-ink:#c9d4ee;--side-soft:#132c66;--card-shadow:0 10px 30px rgba(11,31,77,.07)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shell:#0c1322;--side:#070f22;--side-soft:#10203f;--card-shadow:0 10px 30px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--shell:#0c1322;--side:#070f22;--side-soft:#10203f;--card-shadow:0 10px 30px rgba(0,0,0,.35)}
+.app{display:flex;min-height:100vh;align-items:stretch}
+.rail{position:sticky;top:0;height:100vh;width:248px;flex:none;background:var(--side);color:var(--side-ink);padding:22px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px;overflow-y:auto}
+.rail .brand{display:flex;justify-content:center}
+.rail .logo-chip{background:#fff;border-radius:14px;padding:8px 12px;box-shadow:none}
+.rail .brand img{height:44px}
+.rail .wordmark{font-size:22px}
+nav.tabs{display:flex;flex-direction:column;gap:4px;border:none;margin:0;overflow:visible}
+nav.tabs button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:none;border-radius:12px;padding:11px 12px;background:transparent;color:var(--side-ink);font-weight:600;white-space:nowrap;transition:background .18s ease,color .18s ease,transform .18s ease}
+nav.tabs button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+nav.tabs button:hover{background:var(--side-soft);color:#fff;border:none}
+nav.tabs button[aria-selected="true"]{background:var(--heat);color:#fff;font-weight:800;box-shadow:0 8px 20px rgba(219,106,42,.35)}
+nav.tabs .badge{margin-left:auto;background:#ef8229;color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px}
+nav.tabs .badge.alt{background:#2b4a8f}
+nav.tabs button[aria-selected="true"] .badge{background:rgba(255,255,255,.25)}
+.autos{margin-top:auto;background:var(--side-soft);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:#fff}
+.autos .lbl{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#8fa6d6;font-weight:700}
+.autos .ok{color:#8fe0a9}
+.wrap{flex:1;min-width:0;max-width:none;margin:0;padding-block:24px 48px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+.topbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin-bottom:16px}
+.hello span{font-size:14px;color:var(--muted);font-weight:600}
+.hello h1{margin:2px 0 0;font-size:32px;font-weight:800;letter-spacing:-.02em}
+.stats .stat strong{font-size:20px}
+.stats .stat span{color:var(--muted)}
+.cmd{margin:0 0 20px;border-radius:999px;padding:8px 8px 8px 12px;border:none;box-shadow:var(--card-shadow)}
+.cmd textarea{border:none;background:transparent;height:44px}
+.cmd button.mic{background:var(--heat);color:#fff;border:none;box-shadow:0 0 0 6px rgba(239,130,41,.16)}
+.cmd .reply,.cmd .hint{padding:0 12px 6px}
+.panel,.box,.col,.tablewrap,.compose,.next,.email{border:none;box-shadow:var(--card-shadow)}
+.panel,.next{border-radius:22px}
+.box{border-radius:18px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px}
+.eyebrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}
+.eyebrow.light{color:#fcb37a;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+.hint.light{color:#c9d4ee}
+.brief{border-radius:24px;padding:24px 26px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#24519f 0%,#0f2c69 45%,#0b1f4d 100%);display:flex;flex-wrap:wrap;gap:22px;box-shadow:0 20px 44px rgba(11,31,77,.25);margin-bottom:20px}
+.brief-main{flex:2 1 420px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.brief h2{margin:0;font-size:24px;line-height:1.25;font-weight:800;text-wrap:balance}
+.brief-moves{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;color:#dfe6f6;font-size:14px}
+.brief-moves:empty{display:none}
+.brief-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{border:none;background:#fff;color:#0b1f4d;font-weight:800;font-size:14px;border-radius:999px;padding:10px 16px;display:inline-flex;align-items:center;gap:8px}
+.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}
+.brief-nums{flex:1 1 260px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.brief-nums div{background:rgba(255,255,255,.08);border-radius:16px;padding:12px 14px}
+.brief-nums strong{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.brief-nums span{font-size:12px;color:#aebde0}
+.next::before{height:6px}
+.next h2{font-size:clamp(24px,3vw,32px)}
+/* Sales Room */
+label.inline{flex-direction:row;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+label.inline select{width:auto}
+.sales{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.sales-main{flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.sales-side{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.video-card{border-radius:24px;overflow:hidden;background:#0b1f4d;box-shadow:0 20px 44px rgba(11,31,77,.25)}
+.video-stage{aspect-ratio:16/9;position:relative;background:radial-gradient(120% 120% at 20% 10%,#24519f 0%,#0f2c69 50%,#0b1f4d 100%);color:#fff}
+.video-stage video{width:100%;height:100%;display:block;background:#000}
+.video-empty{position:absolute;inset:0;padding:clamp(20px,4vw,44px);display:flex;flex-direction:column;justify-content:center;gap:12px;box-sizing:border-box}
+.video-empty h2{margin:0;font-size:clamp(22px,3.2vw,40px);line-height:1.1;font-weight:800;max-width:680px;text-wrap:balance}
+.video-empty p{margin:0;color:#c9d4ee;max-width:560px}
+.video-empty .primary{align-self:flex-start}
+.slide-big{aspect-ratio:16/9;border-radius:16px;overflow:hidden}
+.slide{width:100%;height:100%;box-sizing:border-box;padding:6% 7%;display:flex;flex-direction:column;justify-content:center;gap:4%;background:#f4f6fb;color:#141a2e;container-type:inline-size}
+.slide.dark{background:radial-gradient(120% 120% at 80% 0%,#24519f 0%,#0f2c69 50%,#0b1f4d 100%);color:#fff}
+.slide.heat{background:var(--heat);color:#fff}
+.slide .k{font-size:clamp(10px,2.2cqi,18px);letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#db6a2a}
+.slide.dark .k,.slide.heat .k{color:#fcd2b0}
+.panel .slide h3,.slide h3{color:inherit;text-transform:none;margin:0;font-size:clamp(16px,5.4cqi,52px);line-height:1.08;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.slide ul{margin:0;padding-left:1.2em;font-size:clamp(11px,2.6cqi,24px);line-height:1.45;display:flex;flex-direction:column;gap:.3em}
+.slide p{margin:0;font-size:clamp(11px,2.6cqi,24px);line-height:1.45;opacity:.9}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.thumbs button{padding:0;border:none;border-radius:10px;overflow:hidden;aspect-ratio:16/10;outline:3px solid transparent;transition:outline-color .15s,transform .15s}
+.thumbs button[aria-current="true"]{outline-color:#ef8229}
+.thumbs button:hover{transform:translateY(-2px)}
+.thumbs .slide{padding:8%;gap:2%}
+.talk{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45}
+.panel.dark{background:var(--side);color:#fff}
+.panel.dark strong{font-size:17px;line-height:1.3}
+.panel.dark button{background:#fff;color:#0b1f4d;border:none;font-weight:800}
+.strat.light{color:#dfe6f6}
+.present{position:fixed;inset:0;z-index:50;background:#050b18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box}
+.present-slide{width:min(100%,calc((100vh - 120px)*16/9));aspect-ratio:16/9;border-radius:12px;overflow:hidden}
+.present-bar{display:flex;gap:10px;align-items:center;color:#c9d4ee}
+.present-bar button{background:#1a2b52;color:#fff;border:none}
+/* Social: engagement + calendar */
+.eng{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.eng-tile{background:var(--panel);border-radius:18px;padding:14px 16px;box-shadow:var(--card-shadow);display:flex;flex-direction:column;gap:2px;min-width:0}
+.eng-tile strong{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.eng-tile span{font-size:12.5px;color:var(--muted)}
+.eng-tile.hot{background:var(--heat);color:#fff}.eng-tile.hot span{color:#fff}
+.eng-tile.wide{grid-column:1/-1;gap:4px}
+.eng-tile.wide span{font-size:14px;color:var(--ink)}
+.eng-tile .k{font-size:11.5px!important;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--accent)!important}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal-day{background:var(--bg);border-radius:12px;padding:8px;min-height:84px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cal-day.today{outline:2px solid #ef8229}
+.cal-h{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:700}
+.cal-h b{color:var(--ink)}
+.cal-post{font-size:11.5px;font-weight:700;padding:4px 6px;border-radius:8px;border:none;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#dfe6f6;color:#0b1f4d}
+.cal-post.Scheduled{background:var(--heat);color:#fff}
+.cal-post.Posted{background:#dff3e6;color:#1f6b3c}
+@media (max-width:640px){.cal{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#view-posts>.panel{margin-bottom:16px}
+.box.post.due{outline:2px solid #ef8229}
+.box.post input[type=date],.box.post input[type=time]{width:auto}
+.eng-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.eng-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.eng-form label{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.eng-form input{width:100%;box-sizing:border-box}
+.panel.dark .avoid{color:#fcd2b0}
+.strat.light ul{margin:4px 0 8px;padding-left:18px}
+/* Page transitions */
+.view-enter{animation:viewIn .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+.stagger>*{animation:viewIn .4s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.04s}.stagger>*:nth-child(3){animation-delay:.08s}.stagger>*:nth-child(4){animation-delay:.12s}.stagger>*:nth-child(5){animation-delay:.16s}.stagger>*:nth-child(6){animation-delay:.2s}
+.slide-swap{animation:slideIn .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.card,.box,.email{transition:transform .18s ease,box-shadow .18s ease}
+.card:hover,.email:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.view-enter,.stagger>*,.slide-swap{animation:none}.card:hover,.email:hover,.thumbs button:hover{transform:none}}
+/* Phone */
+@media (max-width:860px){
+  .app{display:block}
+  .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;width:auto;z-index:20;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));flex-direction:row;gap:0;border-top:1px solid rgba(255,255,255,.08)}
+  .rail .brand,.autos{display:none}
+  nav.tabs{flex-direction:row;overflow-x:auto;width:100%;gap:2px}
+  nav.tabs button{flex-direction:column;gap:3px;font-size:11px;padding:8px 10px;min-width:68px;align-items:center}
+  nav.tabs .badge{position:absolute;margin:0;transform:translate(14px,-6px);font-size:10px;padding:1px 6px}
+  nav.tabs button{position:relative}
+  .wrap{padding-bottom:110px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  .hello h1{font-size:26px}
+  .cmd{border-radius:20px}
+}
+[hidden]{display:none!important}
+</style>
+
+<div class="app">
+<aside class="rail">
+  <div class="brand">
+    <span class="logo-chip"><img id="logoImg" src="/_blob/b0d10518006f5ca95989d1663b71aba0" alt="Clear2Career" onerror="this.parentNode.hidden=true;document.getElementById('wordmark').hidden=false"></span>
+    <span class="wordmark" id="wordmark" hidden>Clear<b>2</b>Career</span>
+    <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Main">
+    <button role="tab" aria-selected="true" data-view="focus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span>Today</span></button>
+    <button role="tab" aria-selected="false" data-view="pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg><span>Pipeline</span></button>
+    <button role="tab" aria-selected="false" data-view="contacts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg><span>Contacts</span></button>
+    <button role="tab" aria-selected="false" data-view="emails"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Emails</span><b class="badge" id="bEmails" hidden></b></button>
+    <button role="tab" aria-selected="false" data-view="campaigns"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l15-6v14L3 13z"/><path d="M7 13v5h3"/></svg><span>Campaigns</span></button>
+    <button role="tab" aria-selected="false" data-view="sales"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span>Sales Room</span></button>
+    <button role="tab" aria-selected="false" data-view="leads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Lead finder</span><b class="badge alt" id="bLeads" hidden></b></button>
+    <button role="tab" aria-selected="false" data-view="posts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg><span>Social posts</span></button>
+  </nav>
+  <div class="autos">
+    <span class="lbl">Automations</span>
+    <span>Lead search · daily 5:37 AM</span>
+    <span>Morning brief · daily 6:43 AM</span>
+    <span id="gmailState">Gmail · checking…</span>
+    <button type="button" class="logo-btn" id="logoBtn" hidden>Add your logo</button>
+  </div>
+</aside>
+<div class="wrap">
+  <header class="topbar">
+    <div class="hello"><span id="todayTxt"></span><h1 id="helloTxt">Welcome back, Quentel.</h1></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </header>
+
+  <div class="cmd" role="region" aria-label="Voice and text commands">
+    <button class="mic" id="micBtn" type="button" title="Speak a command" aria-label="Speak a command" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <textarea id="cmdText" aria-label="Command" placeholder="e.g. “Draft a pilot email to Amy at Brightpoint” or “Move Jordan to Won” or “I emailed Reynolds today”"></textarea>
+    <button class="primary" id="cmdGo" type="button">Run</button>
+    <button id="briefBtn" type="button">Brief me</button>
+    <div class="reply" id="reply" aria-live="polite"></div>
+    <div class="hint" id="aiHint"></div>
+  </div>
+
+  <div class="banner" id="dbBanner" hidden>Loading your records…</div>
+
+
+  <section id="view-focus">
+    <section class="brief" aria-live="polite">
+      <div class="brief-main">
+        <span class="eyebrow light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span id="brWhen">Morning brief</span></span>
+        <h2 id="brHead">Getting your day ready…</h2>
+        <ol class="brief-moves" id="brMoves"></ol>
+        <div class="brief-acts"><button type="button" class="pill" id="brPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Play brief</button><span class="hint light" id="brSub"></span></div>
+      </div>
+      <div class="brief-nums" id="brNums"></div>
+    </section>
+    <div class="focus">
+      <article class="next" aria-live="polite">
+        <span class="eyebrow" id="nxEyebrow">Your next move</span>
+        <h2 id="nxTitle">Loading your day…</h2>
+        <p class="why" id="nxWhy"></p>
+        <div class="acts">
+          <button type="button" class="primary" id="nxGo">Do it now</button>
+          <button type="button" id="nxDone">Done</button>
+          <button type="button" class="ghost" id="nxSkip">Not now</button>
+          <button type="button" class="ghost" id="nxSay" title="Read this out loud">Read it to me</button>
+        </div>
+        <span class="count" id="nxCount"></span>
+        <div class="wins" id="wins"></div>
+      </article>
+      <div class="side">
+        <div class="panel">
+          <h3>Focus sprint</h3>
+          <div class="timer">
+            <div class="ring" id="ring"><span id="ringTxt">25:00</span></div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div class="toolbar" style="margin:0"><button type="button" class="small" data-min="15">15 min</button><button type="button" class="small" data-min="25">25 min</button><button type="button" class="small" data-min="45">45 min</button></div>
+              <div class="toolbar" style="margin:0"><button type="button" class="small primary" id="tStart">Start</button><button type="button" class="small ghost" id="tReset">Reset</button></div>
+            </div>
+          </div>
+          <span class="hint">One move at a time. When the timer ends, mark what you finished.</span>
+        </div>
+        <div class="panel">
+          <h3>Today's top 3</h3>
+          <ol class="queue" id="queue"></ol>
+        </div>
+        <div class="panel">
+          <h3>Strategist</h3>
+          <div class="strat" id="strat"><span class="hint">Ask for a plan built from everything in your CRM: where the money is, what to do this week and what to stop doing.</span></div>
+          <button type="button" id="stratBtn">What should I focus on this week?</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-pipeline" hidden>
+    <div class="toolbar">
+      <select id="kindFilter" aria-label="Show"><option value="">Everyone</option><option>Individual</option><option>Organization</option></select>
+      <select id="lifeFilter" aria-label="Lifecycle"><option value="">All lifecycle stages</option></select>
+      <button class="primary" type="button" id="addContact">+ Add contact</button>
+      <button type="button" id="scoreAll">Score fit for unscored</button>
+      <span class="hint" id="scoreNote"></span>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section id="view-contacts" hidden>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search name, organization, program" aria-label="Search contacts">
+      <button class="primary" type="button" id="addContact2">+ Add contact</button>
+    </div>
+    <div class="legend" id="lifeLegend"></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Organization</th><th>Lifecycle</th><th>Deal stage</th><th>Program</th><th>Last contact</th><th>Follow up</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-emails" hidden>
+    <h2 class="sec">Write an email</h2>
+    <div class="compose">
+      <label>To<select id="m-contact"></select></label>
+      <label>Start from<select id="m-template"></select></label>
+      <label class="full">Subject<input id="m-subject"></label>
+      <label class="full">Message<textarea id="m-body" rows="9"></textarea></label>
+      <div class="full toolbar" style="margin:0">
+        <button type="button" id="m-ai">Draft with Claude</button>
+        <button type="button" id="m-copy">Copy</button>
+        <button type="button" id="m-save">Save draft</button>
+        <button type="button" class="primary" id="m-gsend" hidden>Send with Gmail</button>
+        <button type="button" id="m-gdraft" hidden>Save to Gmail drafts</button>
+        <button type="button" id="m-sent">Mark as sent</button>
+        <button type="button" class="ghost" id="m-clear">Clear</button>
+        <span class="hint" id="m-note">Copy it into Gmail or Outlook, send it, then press Mark as sent. The contact's stage, last contact and next follow-up update by themselves.</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <h2 class="sec" style="margin:0">Email log</h2>
+      <select id="mailFilter" aria-label="Filter emails"><option value="">All</option><option>Draft</option><option>Sent</option><option>Received</option></select>
+      <button type="button" id="logReply">+ Log a reply I got</button>
+      <button type="button" id="gCheck" hidden>Check Gmail for replies</button>
+      <span class="hint" id="gState"></span>
+    </div>
+    <div class="emails" id="emails"></div>
+  </section>
+
+  <section id="view-campaigns" hidden>
+    <div class="toolbar">
+      <button class="primary" type="button" id="newCamp">+ New campaign</button>
+      <span class="hint">A campaign picks an audience, writes a short email sequence and drafts each email when it's due. Once live, new contacts that match join on their own. It stops for anyone who replies.</span>
+    </div>
+    <div class="grid-cards" id="camps"></div>
+    <div class="panel" id="campEd" hidden style="margin-top:16px">
+      <h3 id="ceTitle">Campaign</h3>
+      <div class="grid2">
+        <label>Name<input id="ce-name"></label>
+        <label>Goal<input id="ce-goal" placeholder="e.g. Book 3 pilot calls with colleges"></label>
+        <label>Type<select id="ce-type"><option value="">Anyone</option><option>Organization</option><option>Individual</option></select></label>
+        <label>Program<select id="ce-program"><option value="">Any program</option></select></label>
+      </div>
+      <div><div class="hint" style="margin-bottom:4px">Lifecycle stages to include</div><div class="chips" id="ce-life"></div></div>
+      <div class="hint" id="ce-count"></div>
+      <div id="ce-steps" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div class="toolbar" style="margin:0">
+        <button type="button" id="ce-addstep">+ Add step</button>
+        <button type="button" id="ce-ai">Write the sequence with Claude</button>
+      </div>
+      <div class="actions">
+        <span class="confirm" id="ce-delwrap"><button type="button" class="ghost" id="ce-del">Delete campaign</button></span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="ce-cancel">Close</button><button type="button" id="ce-save">Save</button><button type="button" class="primary" id="ce-launch">Save and draft due emails</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-leads" hidden>
+    <div class="toolbar">
+      <select id="leadFilter" aria-label="Filter leads"><option value="">All leads</option><option value="new">Not in pipeline yet</option><option value="added">Already in pipeline</option></select>
+      <span class="hint">Organizations that could buy a group program, scored for fit. New leads are added here each week.</span>
+    </div>
+    <div class="grid-cards" id="leads"></div>
+  </section>
+
+  <section id="view-posts" hidden>
+    <div class="eng" id="engPanel"></div>
+    <section class="panel">
+      <div class="meta"><h3>Posting calendar · next 14 days</h3><span class="hint" id="calNote"></span></div>
+      <div class="cal" id="cal"></div>
+    </section>
+    <div class="toolbar">
+      <select id="postFilter" aria-label="Filter posts"><option value="">All posts</option><option>Idea</option><option>Draft</option><option>Approved</option><option>Scheduled</option><option>Posted</option></select>
+      <button class="primary" type="button" id="addPost">+ New post</button>
+      <button type="button" id="pWeek">Plan my week with Claude</button>
+      <span class="hint" id="postHint">Pick a date and time and press Schedule. When it's time, it becomes your next move on Today. After it's live, log the numbers and the CRM tracks what's working.</span>
+    </div>
+    <div class="grid-cards" id="posts"></div>
+  </section>
+
+  <section id="view-sales" hidden>
+    <div class="toolbar">
+      <label class="inline">Package<select id="sr-pkg"></select></label>
+      <label class="inline">Prospect<select id="sr-who"></select></label>
+      <button type="button" class="primary" id="sr-present">Present full screen</button>
+    </div>
+    <div class="sales">
+      <div class="sales-main">
+        <section class="video-card">
+          <div class="video-stage" id="sr-stage">
+            <video id="sr-video" controls playsinline hidden></video>
+            <div class="video-empty" id="sr-vempty">
+              <span class="eyebrow light">Demo video</span>
+              <h2 id="sr-vtitle"></h2>
+              <p id="sr-vsub"></p>
+              <button type="button" class="primary" id="sr-upload">Upload your demo video</button>
+              <span class="hint light">MP4 or MOV, up to 20 MB. Record a 2-minute walkthrough on your phone, or ask me to make an animated one.</span>
+            </div>
+          </div>
+          <input type="file" id="sr-file" accept="video/mp4,video/quicktime,video/webm" hidden>
+        </section>
+        <section class="panel">
+          <div class="meta"><h3>Pitch deck</h3><span class="hint" id="sr-count"></span></div>
+          <div class="slide-big" id="sr-slide"></div>
+          <div class="toolbar" style="margin:0;justify-content:space-between"><button type="button" class="small" id="sr-prev">← Previous</button><span class="hint" id="sr-pos"></span><button type="button" class="small" id="sr-next">Next →</button></div>
+          <div class="thumbs" id="sr-thumbs"></div>
+        </section>
+      </div>
+      <aside class="sales-side">
+        <section class="panel">
+          <h3>Share with your prospect</h3>
+          <span class="hint">Your prospect can't open this CRM, so share public links: your deck (Google Slides, or a Claude deck you shared) and your video (YouTube, Loom or Drive).</span>
+          <label>Deck link<input id="sr-decklink" type="url" placeholder="https://…"></label>
+          <label>Video link<input id="sr-videolink" type="url" placeholder="https://…"></label>
+          <button type="button" class="primary" id="sr-email">Write the email</button>
+        </section>
+        <section class="panel">
+          <h3>Talk track</h3>
+          <ol class="talk" id="sr-talk"></ol>
+        </section>
+        <section class="panel dark">
+          <span class="eyebrow light">Scale strategy</span>
+          <strong id="sr-scale"></strong>
+          <span class="hint light" id="sr-scale2"></span>
+          <button type="button" id="sr-plan">Build my growth plan</button>
+          <div class="strat light" id="sr-planout"></div>
+        </section>
+      </aside>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="present" id="present" hidden>
+  <div class="present-slide" id="pr-slide"></div>
+  <div class="present-bar"><button type="button" id="pr-prev" aria-label="Previous slide">←</button><span id="pr-pos"></span><button type="button" id="pr-next" aria-label="Next slide">→</button><button type="button" id="pr-close">Close</button></div>
+</div>
+
+<dialog id="dlg"><form class="dlg" id="form" method="dialog">
+  <h2 id="dlgTitle">Contact</h2>
+  <div class="grid2">
+    <label>Name<input id="f-name" required></label>
+    <label>Organization<input id="f-org"></label>
+    <label>Role / title<input id="f-role"></label>
+    <label>Type<select id="f-type"><option>Individual</option><option>Organization</option></select></label>
+    <label>Lifecycle stage<select id="f-life"></select></label>
+    <label>Deal stage<select id="f-stage"></select></label>
+    <label>Program<select id="f-program"></select></label>
+    <label>Deal value ($)<input id="f-value" type="number" min="0" step="1"></label>
+    <label>Follow-up date<input id="f-follow" type="date"></label>
+    <label>Email<input id="f-email" type="email"></label>
+  </div>
+  <details><summary>More details</summary>
+    <div class="grid2" style="margin-top:10px">
+      <label>Contact person (for an organization)<input id="f-person"></label>
+      <label>Their title<input id="f-ptitle"></label>
+      <label>Phone<input id="f-phone" type="tel"></label>
+      <label>LinkedIn<input id="f-linkedin" type="url"></label>
+      <label>Website<input id="f-website" type="url"></label>
+      <label>Source<input id="f-source" placeholder="Referral, Facebook, LinkedIn, event…"></label>
+    </div>
+  </details>
+  <div class="fitbox" id="fitBox"></div>
+  <label>Next step<input id="f-next"></label>
+  <label>Add a note<textarea id="f-note" rows="2"></textarea></label>
+  <div><div class="hint" style="margin-bottom:6px">Activity</div><div class="timeline" id="timeline"></div></div>
+  <div class="actions">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="ghost" id="delBtn">Delete</button>
+      <span class="confirm" id="delConfirm" hidden>Delete this contact? <button type="button" class="small" id="delYes">Yes, delete</button><button type="button" class="small" id="delNo">Keep</button></span>
+      <button type="button" id="emailBtn">Write email</button>
+    </div>
+    <div style="display:flex;gap:8px"><button type="button" id="cancelBtn">Cancel</button><button type="submit" class="primary">Save</button></div>
+  </div>
+</form></dialog>
+
+<script>
+const STAGES=["Lead","Contacted","Call booked","Proposal sent","Won","Lost"];
+const LIFE=["Target","Lead","Prospect","Client","Alumni","Advocate"];
+const LIFE_HELP={Target:"Researched, not contacted yet",Lead:"Contacted, no conversation yet",Prospect:"In real conversations",Client:"Paying or signed",Alumni:"Finished the program",Advocate:"Refers or reviews"};
+const PROGRAMS=["Position2Hired","Tired2Hired","Gap2Hired","Cap2Map","Group pilot","Other"];
+const CHANNELS=["LinkedIn","Facebook","Facebook group","Instagram"];
+const TEMPLATES={
+  "":{s:"",b:""},
+  "Group pilot intro":{s:"A career program pilot for {org}",b:"Hi {first},\n\nI'm Quentel Smith, founder of Clear2Career here in the Richmond area. We run structured career programs for groups: Cap2Map for students choosing a first direction, Tired2Hired for mid-career professionals, and Gap2Hired for people returning to work after time away.\n\nEach participant leaves with finished materials: a clear target, a stronger resume and profile, and a focused plan. Groups use a one-time seat bundle, not per-person subscriptions, and I lead the kickoff myself.\n\nWould you be open to a 20-minute conversation about a small pilot for {org}?\n\nThank you,\nQuentel Smith\nClear2Career · clear2career.com · info@clear2career.com"},
+  "Follow-up":{s:"Following up: {org}",b:"Hi {first},\n\nI wanted to follow up on my note about a small career program pilot for {org}. I know this time of year is busy.\n\nIf it helps, I can send a one-page overview you can share with your team. Would that be useful?\n\nThank you,\nQuentel Smith\nClear2Career"},
+  "Client check-in":{s:"Checking in on your search",b:"Hi {first},\n\nJust checking in. How is the search going since we finished your materials? Any interviews or callbacks?\n\nIf anything has changed in what you're targeting, let me know and we'll adjust.\n\nQuentel"},
+  "Testimonial request":{s:"A quick favor",b:"Hi {first},\n\nI'm glad the new materials have been working for you. Would you be willing to share two or three sentences about your experience? What changed after we rebuilt your resume is the most helpful part.\n\nIt helps other professionals trust that this works. Thank you!\n\nQuentel"},
+  "Discovery call confirmation":{s:"Our call on {date}",b:"Hi {first},\n\nLooking forward to our call. To make the most of our time, please have these ready:\n- Your current resume\n- Your LinkedIn link\n- Two or three roles you're curious about\n\nTalk soon,\nQuentel"}
+};
+let contacts=[],posts=[],emails=[],leads=[],db=null,tts=null,sample=null,editingId=null,editingMailId=null;
+const $=id=>document.getElementById(id);
+function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v);}for(const c of kids){if(c==null||c===false)continue;e.append(c instanceof Node?c:document.createTextNode(String(c)));}return e;}
+function safeUrl(u){return typeof u==="string"&&/^https:\/\//.test(u)?u:null;}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function today(){return ymd(new Date());}
+function addBizDays(n){const d=new Date();let k=0;while(k<n){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6)k++;}return ymd(d);}
+function fmt(d){if(!d)return "";try{return new Date(d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});}catch(e){return d;}}
+function dueInfo(c){const date=c.followUp;if(!date||["Won","Lost"].includes(c.stage))return null;const t=today();if(date<t)return{cls:"over",txt:"Overdue · "+fmt(date)};if(date===t)return{cls:"today",txt:"Due today"};return{cls:"",txt:"Follow up "+fmt(date)};}
+function money(n){return "$"+Math.round(Number(n)||0).toLocaleString();}
+function firstName(c){const n=(c.type==="Organization"?c.contactPerson:c.name)||"";return n.split(/[ ,]/)[0]||"there";}
+function fill(t,c){return t.replace(/\{first\}/g,firstName(c||{})).replace(/\{org\}/g,(c&&(c.org&&c.type!=="Organization"?c.org:c.name))||"your organization").replace(/\{date\}/g,fmt(c&&c.followUp)||"the day we set");}
+
+for(const p of PROGRAMS)$("f-program").append(el("option",null,p));
+for(const s of STAGES)$("f-stage").append(el("option",null,s));
+for(const l of LIFE){$("f-life").append(el("option",null,l));$("lifeFilter").append(el("option",null,l));$("lifeLegend").append(el("span",{class:"chip life",title:LIFE_HELP[l]},l),el("span",null,LIFE_HELP[l]));}
+for(const k in TEMPLATES)$("m-template").append(el("option",{value:k},k||"Blank"));
+
+document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+
+function render(){renderFocus();renderStats();renderShell();renderBrief();if(curView==="sales")renderSales();renderBoard();renderRows();renderEmails();renderContactSelect();renderLeads();renderPosts();if(typeof renderCamps==="function")renderCamps();}
+function renderStats(){
+  const open=contacts.filter(c=>!["Won","Lost"].includes(c.stage));
+  const pipe=open.reduce((s,c)=>s+(Number(c.value)||0),0);
+  const won=contacts.filter(c=>c.stage==="Won").reduce((s,c)=>s+(Number(c.value)||0),0);
+  const due=open.filter(c=>c.followUp&&c.followUp<=today()).length;
+  const wk=new Date();wk.setDate(wk.getDate()-7);const sent=emails.filter(m=>m.status==="Sent"&&(m.date||"")>=ymd(wk)).length;
+  const s=$("stats");s.replaceChildren();
+  [[open.length,"Open deals"],[money(pipe),"Pipeline"],[money(won),"Won"],[due,"Follow-ups due"],[sent,"Emails sent this week"]].forEach(([v,l])=>s.append(el("div",{class:"stat"},el("strong",null,v),el("span",null,l))));
+}
+function card(c){const d=dueInfo(c);
+  return el("button",{class:"card",type:"button",onclick:()=>openEdit(c.id)},
+    el("span",{class:"n"},c.name||"Unnamed"),
+    (c.contactPerson||c.role||c.org)?el("span",{class:"o"},c.type==="Organization"?[c.contactPerson,c.contactTitle].filter(Boolean).join(", ")||c.org:[c.role,c.org].filter(Boolean).join(" · ")):null,
+    el("span",{class:"chips"},c.fit?fitChip(c.fit):null,el("span",{class:"chip life"},c.lifecycle||"Lead"),c.program?el("span",{class:"chip"},c.program):null,c.value?el("span",{class:"chip line"},money(c.value)):null),
+    c.fitWhy?el("span",{class:"o"},c.fitWhy):null,
+    c.nextStep?el("span",{class:"o"},"Next: "+c.nextStep):null,
+    d?el("span",{class:"due "+d.cls},d.txt):null);}
+function renderBoard(){const k=$("kindFilter").value,l=$("lifeFilter").value;const b=$("board");b.replaceChildren();
+  for(const s of STAGES){const items=contacts.filter(c=>(c.stage||"Lead")===s&&(!k||c.type===k)&&(!l||(c.lifecycle||"Lead")===l)).sort((a,b)=>(a.followUp||"9")<(b.followUp||"9")?-1:1);
+    const col=el("div",{class:"col"},el("h3",null,el("span",null,s),el("span",null,items.length)));
+    if(!items.length)col.append(el("div",{class:"empty"},s==="Lead"?"Add someone, or pull one in from the Lead finder":"Nobody here yet"));
+    items.forEach(c=>col.append(card(c)));b.append(col);}}
+function renderRows(){const q=$("search").value.toLowerCase();const tb=$("rows");tb.replaceChildren();
+  const list=contacts.filter(c=>!q||[c.name,c.org,c.program,c.role,c.contactPerson].join(" ").toLowerCase().includes(q)).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  if(!list.length){tb.append(el("tr",null,el("td",{colspan:"7",class:"empty"},contacts.length?"No matches":"No contacts yet. Add your first one above.")));return;}
+  for(const c of list){const d=dueInfo(c);
+    tb.append(el("tr",{class:"row",tabindex:"0",onclick:()=>openEdit(c.id),onkeydown:e=>{if(e.key==="Enter")openEdit(c.id);}},
+      el("td",null,c.name||""),el("td",null,c.type==="Organization"?(c.contactPerson||""):(c.org||"")),el("td",null,el("span",{class:"chip life"},c.lifecycle||"Lead")),el("td",null,c.stage||""),el("td",null,c.program||""),el("td",null,c.lastContacted?fmt(c.lastContacted):"Never"),el("td",null,d?el("span",{class:"due "+d.cls},d.txt):"")));}}
+function renderContactSelect(){const s=$("m-contact");const keep=s.value;s.replaceChildren(el("option",{value:""},"Choose a contact"));contacts.slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"")).forEach(c=>s.append(el("option",{value:c.id},c.name+(c.type==="Organization"&&c.contactPerson?" ("+c.contactPerson+")":""))));s.value=keep;}
+function renderEmails(){const f=$("mailFilter").value;const box=$("emails");box.replaceChildren();
+  const list=emails.filter(m=>!f||m.status===f).sort((a,b)=>(b.date||"")>(a.date||"")?1:-1);
+  if(!list.length){box.append(el("div",{class:"empty"},"No emails logged yet. Write one above, or say “Draft a follow-up to Reynolds”."));return;}
+  for(const m of list){const c=contacts.find(x=>x.id===m.contactId);
+    box.append(el("div",{class:"email",tabindex:"0",onclick:()=>loadMail(m.id),onkeydown:e=>{if(e.key==="Enter")loadMail(m.id);}},
+      el("span",{class:"st "+(m.status||"Draft")},m.status||"Draft"),
+      el("span",{class:"n"},(m.subject||"(no subject)")+" · ",el("span",{class:"o"},(c?c.name:"Unknown contact")+(m.campaignId?" · "+((campaigns.find(k=>k.id===m.campaignId)||{}).name||"Campaign")+" step "+((m.step||0)+1):""))),
+      el("span",{class:"o"},m.status==="Draft"?"Not sent":fmt(m.date)),
+      el("span",{class:"body"},(m.body||"").replace(/\s+/g," "))));}}
+function renderLeads(){const f=$("leadFilter").value;const box=$("leads");box.replaceChildren();
+  const list=leads.filter(l=>!f||(f==="new"?!l.addedContactId:!!l.addedContactId)).sort((a,b)=>(b.fit||0)-(a.fit||0));
+  if(!list.length){box.append(el("div",{class:"empty"},"No leads here yet."));return;}
+  for(const l of list){
+    const ppl=el("div",{class:"people"});(Array.isArray(l.people)?l.people:[]).slice(0,4).forEach(p=>{const u=safeUrl(p.linkedin);ppl.append(el("span",null,u?el("a",{href:u,target:"_blank",rel:"noopener"},p.name||"Profile"):(p.name||""),p.title?" · "+p.title:""));});
+    const site=safeUrl(l.website);
+    const add=el("button",{type:"button",class:l.addedContactId?"small":"small primary",disabled:!!l.addedContactId,onclick:()=>addLeadToPipeline(l)},l.addedContactId?"In pipeline":"Add to pipeline");
+    box.append(el("article",{class:"box"},
+      el("div",{class:"meta"},el("span",{class:"n"},l.name||""),el("span",{class:"fit",title:"Fit score out of 10"},String(l.fit||"–"),el("small",null,"/10"))),
+      el("span",{class:"chips"},l.fit?fitChip(l.fit,true):null,l.category?el("span",{class:"chip line"},l.category):null,l.program?el("span",{class:"chip"},l.program):null),
+      l.why?el("span",{class:"o"},l.why):null,
+      ppl.childNodes.length?ppl:null,
+      el("div",{class:"meta"},site?el("a",{href:site,target:"_blank",rel:"noopener"},"Website"):el("span"),add)));}}
+// ---------- Social: schedule + engagement ----------
+const POST_STATUS=["Idea","Draft","Approved","Scheduled","Posted"];
+const ENG=[["impressions","Views"],["reactions","Reactions"],["comments","Comments"],["shares","Shares"],["clicks","Clicks"],["leads","Leads / DMs"]];
+function postWhen(p){return (p.date||"")+"T"+(p.time||"09:00");}
+function postDueNow(p){if(p.status!=="Scheduled"||!p.date)return false;return new Date(postWhen(p))<=new Date();}
+function engOf(p){const e=p.eng||{};const n=k=>Math.max(0,Number(e[k])||0);const inter=n("reactions")+n("comments")+n("shares")+n("clicks");return{views:n("impressions"),inter,leads:n("leads"),rate:n("impressions")?inter/n("impressions"):null};}
+function pct(x){return x==null?"–":(x*100).toFixed(1)+"%";}
+function renderEng(){const box=$("engPanel");box.replaceChildren();
+  const since=new Date();since.setDate(since.getDate()-30);const s=ymd(since);
+  const done=posts.filter(p=>p.status==="Posted"&&(p.date||"")>=s);const logged=done.filter(p=>p.eng&&Object.keys(p.eng).length);
+  let views=0,inter=0,lds=0;const byCh={};
+  logged.forEach(p=>{const e=engOf(p);views+=e.views;inter+=e.inter;lds+=e.leads;const c=byCh[p.channel||"Other"]||(byCh[p.channel||"Other"]={views:0,inter:0,n:0});c.views+=e.views;c.inter+=e.inter;c.n++;});
+  const best=Object.entries(byCh).filter(([,v])=>v.views).sort((a,b)=>b[1].inter/b[1].views-a[1].inter/a[1].views)[0];
+  const top=logged.slice().sort((a,b)=>engOf(b).inter-engOf(a).inter)[0];
+  const sched=posts.filter(p=>p.status==="Scheduled"&&(p.date||"")>=today()).length;
+  [[done.length,"Posted · 30 days"],[sched,"Scheduled ahead"],[views.toLocaleString(),"Views"],[pct(views?inter/views:null),"Engagement rate"],[lds,"Leads from social"]].forEach(([v,l],i)=>box.append(el("div",{class:"eng-tile"+(i===4&&lds?" hot":"")},el("strong",null,String(v)),el("span",null,l))));
+  const insight=el("div",{class:"eng-tile wide"});
+  if(!logged.length)insight.append(el("span",{class:"o"},done.length?"Log views and reactions on your posted posts to see what's working.":"Schedule a few posts. Once they're live, log the numbers here."));
+  else{insight.append(el("span",{class:"k"},"What's working"));if(best)insight.append(el("span",null,`${best[0]} gets your best response: ${pct(best[1].inter/best[1].views)} engagement across ${best[1].n} post${best[1].n>1?"s":""}.`));if(top)insight.append(el("span",{class:"o"},`Top post: “${(top.topic||top.text||"").replace(/\s+/g," ").slice(0,70)}…” with ${engOf(top).inter} interactions.`));}
+  box.append(insight);}
+function renderCal(){const cal=$("cal");cal.replaceChildren();const d0=new Date();let n=0;
+  for(let i=0;i<14;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);const k=ymd(d);
+    const items=posts.filter(p=>p.date===k&&["Scheduled","Approved","Posted"].includes(p.status)).sort((a,b)=>(a.time||"")<(b.time||"")?-1:1);n+=items.filter(p=>p.status!=="Posted").length;
+    const day=el("div",{class:"cal-day"+(i===0?" today":"")},el("span",{class:"cal-h"},d.toLocaleDateString(undefined,{weekday:"short"}),el("b",null,d.getDate())));
+    items.forEach(p=>day.append(el("button",{type:"button",class:"cal-post "+p.status,title:(p.text||"").slice(0,120),onclick:()=>{$("postFilter").value="";renderPosts();const t=$("post-"+p.id);if(t){t.scrollIntoView({behavior:"smooth",block:"center"});t.focus();}}},(p.time||"")+" "+(p.channel||""))));
+    cal.append(day);}
+  $("calNote").textContent=n?`${n} post${n>1?"s":""} lined up`:"Nothing scheduled yet. Aim for 3 a week.";}
+function renderPosts(){renderEng();renderCal();const f=$("postFilter").value;const box=$("posts");box.replaceChildren();
+  const order={Scheduled:0,Approved:1,Draft:2,Idea:3,Posted:4};
+  const list=posts.filter(p=>!f||p.status===f).sort((a,b)=>(order[a.status]??5)-(order[b.status]??5)||(postWhen(a)<postWhen(b)?-1:1)*(a.status==="Posted"?-1:1));
+  if(!list.length){box.append(el("div",{class:"empty"},"No posts here. Add one, or say “Draft a LinkedIn post about…”."));return;}
+  for(const p of list){
+    const ta=el("textarea",{"aria-label":"Post text",id:"post-"+p.id});ta.value=p.text||"";
+    let timer;ta.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(()=>savePost(p.id,{text:ta.value}),800);});
+    const ch=el("select",{"aria-label":"Channel"});CHANNELS.forEach(x=>{const o=el("option",null,x);if(x===p.channel)o.selected=true;ch.append(o);});ch.addEventListener("change",()=>savePost(p.id,{channel:ch.value}));
+    const st=el("select",{"aria-label":"Status"});POST_STATUS.forEach(x=>{const o=el("option",null,x);if(x===p.status)o.selected=true;st.append(o);});st.addEventListener("change",()=>savePost(p.id,{status:st.value,...(st.value==="Posted"&&!p.postedAt?{postedAt:Date.now()}:{})}));
+    const dt=el("input",{type:"date","aria-label":"Post date"});dt.value=p.date||"";dt.addEventListener("change",()=>savePost(p.id,{date:dt.value}));
+    const tm=el("input",{type:"time","aria-label":"Post time"});tm.value=p.time||"09:00";tm.addEventListener("change",()=>savePost(p.id,{time:tm.value}));
+    const copy=el("button",{type:"button",class:"small",onclick:async()=>{try{await navigator.clipboard.writeText(ta.value);copy.textContent="Copied";}catch(e){ta.select();copy.textContent="Press Ctrl/⌘+C";}setTimeout(()=>copy.textContent="Copy text",1800);}},"Copy text");
+    const delWrap=el("span",{class:"confirm",hidden:true},"Delete? ",el("button",{type:"button",class:"small",onclick:()=>removeDoc("posts",p.id)},"Yes"),el("button",{type:"button",class:"small",onclick:()=>{delWrap.hidden=true;}},"No"));
+    const acts=el("div",{class:"meta"},copy);
+    if(["Idea","Draft","Approved"].includes(p.status))acts.append(el("button",{type:"button",class:"small primary",onclick:()=>{if(!dt.value){dt.focus();say("Pick a date first.");return;}savePost(p.id,{status:"Scheduled",date:dt.value,time:tm.value||"09:00"});say(`Scheduled for ${fmt(dt.value)} at ${tm.value||"09:00"}.`);}},"Schedule"));
+    if(p.status==="Scheduled")acts.append(el("button",{type:"button",class:"small"+(postDueNow(p)?" primary":""),onclick:()=>{savePost(p.id,{status:"Posted",postedAt:Date.now()});say("Nice. Log the numbers in a day or two.");}},"I posted it"));
+    acts.append(el("button",{type:"button",class:"ghost small",onclick:()=>{delWrap.hidden=false;}},"Delete"),delWrap);
+    const card=el("article",{class:"box post "+(p.status||"Draft")+(postDueNow(p)?" due":"")},
+      el("div",{class:"meta"},ch,st),el("div",{class:"meta"},dt,tm,postDueNow(p)?el("span",{class:"due over"},"Time to post"):p.status==="Scheduled"?el("span",{class:"due"},"Scheduled"):null),
+      p.topic?el("span",{class:"o"},p.topic):null,ta);
+    if(p.status==="Posted"){const e=p.eng||{};const g=el("div",{class:"eng-form"});
+      const url=el("input",{type:"url",placeholder:"Link to the live post","aria-label":"Live post link"});url.value=p.url||"";url.addEventListener("change",()=>savePost(p.id,{url:safeUrl(url.value.trim())||""}));
+      ENG.forEach(([k,l])=>{const i=el("input",{type:"number",min:"0",step:"1",inputmode:"numeric","aria-label":l});i.value=e[k]??"";i.addEventListener("change",()=>{const cur=(posts.find(x=>x.id===p.id)||{}).eng||{};savePost(p.id,{eng:{...cur,[k]:Math.max(0,Number(i.value)||0)},engAt:Date.now()});});g.append(el("label",null,l,i));});
+      const r=engOf(p);const live=safeUrl(p.url);
+      card.append(el("div",{class:"eng-head"},el("strong",null,"Engagement"),el("span",{class:"o"},r.views?`${pct(r.rate)} rate · ${r.inter} interactions`:"Log the numbers from LinkedIn or Facebook"),live?el("a",{href:live,target:"_blank",rel:"noopener"},"Open post"):null),g,url);}
+    card.append(acts);box.append(card);}}
+$("pWeek").onclick=async()=>{if(!sample){say("Planning needs Claude, which isn't available in this view.");return;}
+  const b=$("pWeek");b.disabled=true;b.textContent="Planning…";
+  const hist=posts.filter(p=>p.status==="Posted").slice(-15).map(p=>({channel:p.channel,topic:p.topic,text:(p.text||"").slice(0,200),eng:p.eng||null}));
+  try{const r=await sample.json(`You plan social posts for Quentel Smith, founder of Clear2Career (Richmond, VA). Programs: Position2Hired (one-on-one career coaching, from $497), Tired2Hired (mid-career professionals), Gap2Hired (returning to work after a gap), Cap2Map (students choosing a first career; sold to colleges and schools). Audience: job seekers and the organizations that serve them (colleges, workforce boards, churches, employers).
+Past posts with engagement (may be empty): ${JSON.stringify(hist)}
+Write 3 posts for the next 7 days, starting ${today()}. Lean toward what got the best engagement. Practical, warm, no hashtag spam (max 3), no invented client results or statistics. Each ends with a soft call to action.
+Reply with only JSON: {"posts":[{"channel":"LinkedIn"|"Facebook"|"Facebook group"|"Instagram","date":"YYYY-MM-DD","time":"HH:MM","topic":"short label","text":"the full post"}]}`,{modelTier:"default",cache:false});
+    const list=Array.isArray(r.posts)?r.posts.slice(0,5):[];let k=0;
+    for(const x of list){if(!x||!x.text)continue;const d=/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&x.date>=today()?x.date:addBizDays(k+1);
+      await createPost({channel:CHANNELS.includes(x.channel)?x.channel:"LinkedIn",status:"Draft",date:d,time:/^\d{2}:\d{2}$/.test(x.time)?x.time:"09:00",text:String(x.text),topic:String(x.topic||"")});k++;}
+    say(k?`${k} posts drafted on your calendar. Read them, then press Schedule.`:"Claude didn't return posts. Try again.");}
+  catch(e){say(e.code==="not_granted"?"Claude wasn't allowed for this page.":"Couldn't plan the week. Try again.");}
+  finally{b.disabled=false;b.textContent="Plan my week with Claude";}};
+$("kindFilter").addEventListener("change",renderBoard);$("lifeFilter").addEventListener("change",renderBoard);$("search").addEventListener("input",renderRows);
+$("postFilter").addEventListener("change",renderPosts);$("mailFilter").addEventListener("change",renderEmails);$("leadFilter").addEventListener("change",renderLeads);
+
+// contact dialog
+const FIELDS={name:"f-name",org:"f-org",role:"f-role",type:"f-type",lifecycle:"f-life",program:"f-program",stage:"f-stage",value:"f-value",followUp:"f-follow",email:"f-email",phone:"f-phone",nextStep:"f-next",source:"f-source",contactPerson:"f-person",contactTitle:"f-ptitle",linkedin:"f-linkedin",website:"f-website"};
+function openEdit(id){
+  editingId=id;const c=contacts.find(x=>x.id===id)||{type:"Individual",stage:"Lead",lifecycle:"Lead",program:"Position2Hired"};
+  $("dlgTitle").textContent=id?c.name:"New contact";
+  for(const k in FIELDS)$(FIELDS[k]).value=c[k]??"";
+  $("f-note").value="";$("delBtn").hidden=!id;$("delConfirm").hidden=true;$("emailBtn").hidden=!id;
+  const tl=$("timeline");tl.replaceChildren();
+  const evs=(c.notes||[]).map(n=>({t:n.t,cls:"",txt:n.text}));
+  emails.filter(m=>m.contactId===id&&m.status!=="Draft").forEach(m=>evs.push({t:new Date((m.date||today())+"T12:00:00").getTime(),cls:"mail",txt:(m.status==="Received"?"Reply received: ":"Email sent: ")+(m.subject||"")}));
+  evs.sort((a,b)=>b.t-a.t).forEach(e=>tl.append(el("div",{class:"ev "+e.cls},el("time",null,new Date(e.t).toLocaleString()),e.txt)));
+  if(!evs.length)tl.append(el("div",{class:"empty"},"No activity yet."));
+  renderFitBox(c);
+  $("dlg").showModal();}
+$("addContact").onclick=$("addContact2").onclick=()=>openEdit(null);
+$("cancelBtn").onclick=()=>$("dlg").close();
+$("delBtn").onclick=()=>{$("delConfirm").hidden=false;};$("delNo").onclick=()=>{$("delConfirm").hidden=true;};
+$("delYes").onclick=async()=>{if(editingId)await removeDoc("contacts",editingId);$("dlg").close();};
+$("emailBtn").onclick=()=>{const id=editingId;$("dlg").close();startEmail(id,"Follow-up");};
+$("form").addEventListener("submit",async e=>{e.preventDefault();
+  const data={};for(const k in FIELDS)data[k]=$(FIELDS[k]).value.trim();data.value=Number(data.value)||0;
+  if(!data.name){$("f-name").focus();return;}
+  if(data.stage==="Won"&&!["Client","Alumni","Advocate"].includes(data.lifecycle))data.lifecycle="Client";
+  const note=$("f-note").value.trim();
+  if(editingId){const old=contacts.find(x=>x.id===editingId)||{};data.notes=(old.notes||[]).concat(note?[{t:Date.now(),text:note}]:[]);if(old.stage!==data.stage)data.notes.push({t:Date.now(),text:"Deal stage: "+(old.stage||"none")+" → "+data.stage});await saveContact(editingId,data);}
+  else{data.notes=note?[{t:Date.now(),text:note}]:[];await createContact(data);}
+  $("dlg").close();});
+
+// storage
+function newId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+const pend={};
+async function put(col,id,body){if(!db)return;const key=col+"/"+id;try{await pend[key];}catch(e){}pend[key]=db.doc(key).set(body);try{await pend[key];}catch(e){say("Couldn't save: "+(e.code||"error"));}}
+function strip(o){const {id,...b}=o;return b;}
+async function createContact(data){const id=newId("c");const c={type:"Individual",stage:"Lead",lifecycle:"Lead",program:"Position2Hired",notes:[],...data,createdAt:Date.now(),updatedAt:Date.now()};contacts.push({id,...c});render();await put("contacts",id,c);return id;}
+async function saveContact(id,patch){const i=contacts.findIndex(x=>x.id===id);if(i<0)return;contacts[i]={...contacts[i],...patch,updatedAt:Date.now()};render();await put("contacts",id,strip(contacts[i]));}
+async function removeDoc(col,id){const arr={contacts,posts,emails,leads,campaigns}[col];const i=arr.findIndex(x=>x.id===id);if(i>=0)arr.splice(i,1);render();if(db){try{await db.doc(col+"/"+id).delete();}catch(e){}}}
+async function createPost(data){const id=newId("p");posts.push({id,...data});render();await put("posts",id,data);}
+async function savePost(id,patch){const i=posts.findIndex(x=>x.id===id);if(i<0)return;posts[i]={...posts[i],...patch};if(!("text" in patch))renderPosts();await put("posts",id,strip(posts[i]));}
+$("addPost").onclick=()=>createPost({channel:"LinkedIn",status:"Draft",date:today(),text:"",topic:""});
+
+// automatic updates when an email goes out or comes back
+async function onEmailSent(contactId,subject){const c=contacts.find(x=>x.id===contactId);if(!c)return;
+  const patch={lastContacted:today()};
+  if(!c.stage||c.stage==="Lead")patch.stage="Contacted";
+  if(!c.lifecycle||c.lifecycle==="Target")patch.lifecycle="Lead";
+  if(!c.followUp||c.followUp<=today())patch.followUp=addBizDays(3);
+  patch.notes=(c.notes||[]).concat([{t:Date.now(),text:"Emailed: "+(subject||"(no subject)")+(patch.stage?" · moved to Contacted":"")}]);
+  await saveContact(contactId,patch);}
+async function onReplyReceived(contactId,subject){const c=contacts.find(x=>x.id===contactId);if(!c)return;
+  const patch={lastContacted:today(),followUp:addBizDays(1)};
+  if(["Target","Lead"].includes(c.lifecycle||"Lead"))patch.lifecycle="Prospect";
+  patch.notes=(c.notes||[]).concat([{t:Date.now(),text:"Reply received: "+(subject||"")}]);
+  await saveContact(contactId,patch);}
+
+// email composer
+function startEmail(contactId,tpl){showView("emails");editingMailId=null;$("m-contact").value=contactId||"";$("m-template").value=tpl||"";applyTemplate();$("m-subject").focus();}
+function applyTemplate(){const c=contacts.find(x=>x.id===$("m-contact").value);const t=TEMPLATES[$("m-template").value]||TEMPLATES[""];if(!t.s&&!t.b)return;$("m-subject").value=fill(t.s,c);$("m-body").value=fill(t.b,c);}
+$("m-template").addEventListener("change",applyTemplate);
+$("m-contact").addEventListener("change",()=>{if($("m-template").value)applyTemplate();});
+function loadMail(id){const m=emails.find(x=>x.id===id);if(!m)return;editingMailId=id;$("m-contact").value=m.contactId||"";$("m-template").value="";$("m-subject").value=m.subject||"";$("m-body").value=m.body||"";$("m-sent").textContent=m.status==="Draft"?"Mark as sent":"Update";window.scrollTo({top:0,behavior:"smooth"});}
+function clearMail(){editingMailId=null;$("m-subject").value="";$("m-body").value="";$("m-template").value="";$("m-sent").textContent="Mark as sent";if(typeof sentHandler==="function")$("m-sent").onclick=sentHandler;}
+$("m-clear").onclick=clearMail;
+$("m-copy").onclick=async()=>{const t="Subject: "+$("m-subject").value+"\n\n"+$("m-body").value;try{await navigator.clipboard.writeText(t);$("m-copy").textContent="Copied";}catch(e){$("m-body").select();$("m-copy").textContent="Press Ctrl/⌘+C";}setTimeout(()=>$("m-copy").textContent="Copy",1800);};
+async function saveMail(status){const contactId=$("m-contact").value;if(!contactId){say("Choose who the email is to first.");$("m-contact").focus();return null;}
+  const body={contactId,subject:$("m-subject").value.trim(),body:$("m-body").value,status,date:status==="Draft"?"":today(),updatedAt:Date.now()};
+  let id=editingMailId;const was=id?emails.find(x=>x.id===id):null;
+  if(id){Object.assign(was,body);}else{id=newId("m");emails.push({id,...body});editingMailId=id;}
+  renderEmails();renderStats();await put("emails",id,body);
+  if(status==="Sent"&&(!was||was.status!=="Sent"))await onEmailSent(contactId,body.subject);
+  if(status==="Received"&&(!was||was.status!=="Received"))await onReplyReceived(contactId,body.subject);
+  return id;}
+$("m-save").onclick=async()=>{if(await saveMail("Draft"))say("Draft saved.");};
+$("m-sent").onclick=async()=>{const was=editingMailId&&emails.find(x=>x.id===editingMailId);const status=was&&was.status!=="Draft"?was.status:"Sent";if(await saveMail(status)){say(status==="Sent"?"Logged as sent. Stage, last contact and follow-up are updated.":"Updated.");clearMail();}};
+$("logReply").onclick=()=>{clearMail();$("m-subject").value="Re: ";$("m-body").value="";$("m-sent").textContent="Log reply";editingMailId=null;$("m-sent").onclickOverride=true;$("m-subject").focus();
+  $("m-sent").onclick=async()=>{if(await saveMail("Received")){say("Reply logged. Moved to Prospect with a follow-up tomorrow.");clearMail();$("m-sent").onclick=sentHandler;}};};
+const sentHandler=$("m-sent").onclick;
+$("m-ai").onclick=async()=>{const c=contacts.find(x=>x.id===$("m-contact").value);if(!c){say("Choose who the email is to first.");return;}if(!sample){say("Claude isn't available in this view.");return;}
+  $("m-ai").disabled=true;say("Drafting…");
+  const history=emails.filter(m=>m.contactId===c.id&&m.status!=="Draft").map(m=>m.status+" "+m.date+": "+m.subject).join("\n")||"none";
+  try{const r=await sample.json(`Write a short, plain, warm business email from Quentel Smith, founder of Clear2Career (career programs: Cap2Map for students, Tired2Hired for mid-career professionals, Gap2Hired for people returning to work, Position2Hired done-with-a-strategist; group seat bundles for schools, workforce programs and churches; site clear2career.com). Never invent results, statistics or client names.
+Recipient: ${JSON.stringify({name:c.name,type:c.type,person:c.contactPerson,title:c.contactTitle||c.role,org:c.org,program:c.program,dealStage:c.stage,lifecycle:c.lifecycle,nextStep:c.nextStep})}
+Past emails: ${history}
+What Quentel wants: ${$("m-body").value.trim()||"the right next email for this deal stage"}
+Reply with only JSON: {"subject":"...","body":"..."} — body under 150 words, signed Quentel.`,{cache:false});
+    if(r&&r.body){$("m-subject").value=String(r.subject||$("m-subject").value);$("m-body").value=String(r.body);say("Draft ready. Edit it, copy it, then mark it sent.");}}
+  catch(e){say(e.code==="not_granted"?"Claude wasn't allowed for this page.":"Couldn't draft that. Try again.");}
+  finally{$("m-ai").disabled=false;}};
+
+// leads
+async function addLeadToPipeline(l){const p=(Array.isArray(l.people)&&l.people[0])||{};
+  const id=await createContact({name:l.name,type:"Organization",org:l.category||"",lifecycle:"Target",stage:"Lead",program:PROGRAMS.includes(l.program)?l.program:"Group pilot",contactPerson:p.name||"",contactTitle:p.title||"",linkedin:safeUrl(p.linkedin)||"",website:safeUrl(l.website)||"",source:"Lead finder",nextStep:"Send the group pilot intro",followUp:addBizDays(2),notes:[{t:Date.now(),text:"Added from Lead finder. "+(l.why||"")}]});
+  const i=leads.findIndex(x=>x.id===l.id);if(i>=0){leads[i]={...leads[i],addedContactId:id};renderLeads();await put("leads",l.id,strip(leads[i]));}
+  say("Added "+l.name+" to the pipeline as a Target.");}
+
+// ---------- Focus: one next move at a time ----------
+let focusDoc={date:"",done:[],wins:[]},skipped=new Set();
+const STAGE_W={"Proposal sent":34,"Call booked":30,"Contacted":12,"Lead":6};
+function buildActions(){const t=today(),A=[];
+  for(const c of contacts){if(["Won","Lost"].includes(c.stage))continue;
+    const val=Math.min(30,(Number(c.value)||0)/50),sw=STAGE_W[c.stage]||0,who=c.type==="Organization"&&c.contactPerson?`${c.contactPerson} at ${c.name}`:c.name;
+    if(c.followUp&&c.followUp<=t){const late=Math.max(0,Math.round((new Date(t)-new Date(c.followUp))/864e5));
+      A.push({key:"fu:"+c.id+":"+c.followUp,score:45+late*3+sw+val,title:`Follow up with ${who}`,why:(late?`${late} day${late>1?"s":""} overdue. `:"Due today. ")+(c.nextStep?`Next step: ${c.nextStep}.`:`They're at ${c.stage}.`)+(c.value?` ${money(c.value)} on the table.`:""),go:"Write the follow-up",run:()=>startEmail(c.id,c.stage==="Lead"&&!c.lastContacted?"Group pilot intro":"Follow-up"),done:()=>saveContact(c.id,{followUp:addBizDays(5),lastContacted:t,notes:(c.notes||[]).concat([{t:Date.now(),text:"Followed up (Focus)"}])})});}
+    else if((c.lifecycle==="Target"||!c.lastContacted)&&c.stage==="Lead"){
+      if(c.fit&&c.fit<4)continue;
+      A.push({key:"intro:"+c.id,score:20+sw+val+(c.type==="Organization"?8:0)+(Number(c.fit)||5)*3,title:`Introduce yourself to ${who}`,why:(c.fit?`${fitInfo(c.fit).label} (${c.fit}/10). ${c.fitWhy||""} `:"")+(c.type==="Organization"?"A group deal is worth more than a dozen single clients.":"They haven't heard from you yet."),go:"Write the intro",run:()=>startEmail(c.id,c.type==="Organization"?"Group pilot intro":"Follow-up"),done:()=>onEmailSent(c.id,"Intro (logged from Focus)")});}
+    else if(["Call booked","Proposal sent"].includes(c.stage)&&!c.followUp){
+      A.push({key:"date:"+c.id,score:28+val,title:`Set the next date with ${who}`,why:`${c.stage} with no follow-up date. Deals go cold here.`,go:"Open the deal",run:()=>openEdit(c.id),done:()=>saveContact(c.id,{followUp:addBizDays(3)})});}}
+  for(const m of emails)if(m.status==="Draft"){const c=contacts.find(x=>x.id===m.contactId);
+    A.push({key:"draft:"+m.id,score:32,title:`Send your draft to ${c?c.name:"a contact"}`,why:`“${m.subject||"Untitled"}” is written. Sending it takes two minutes.`,go:"Open the draft",run:()=>{showView("emails");loadMail(m.id);},done:async()=>{editingMailId=m.id;$("m-contact").value=m.contactId;$("m-subject").value=m.subject||"";$("m-body").value=m.body||"";await saveMail("Sent");clearMail();}});}
+  for(const l of leads)if(!l.addedContactId&&(l.fit||0)>=7)
+    A.push({key:"lead:"+l.id,score:10+(l.fit||0)*2,title:`Add ${l.name} to your pipeline`,why:`Fit ${l.fit}/10. ${l.why||""}`,go:"Add it",run:()=>addLeadToPipeline(l),done:()=>addLeadToPipeline(l)});
+  if(typeof campaigns!=="undefined")for(const cp of campaigns){const n=dueSteps(cp).length;if(n)A.push({key:"camp:"+cp.id+":"+t,score:30+n*2,title:`Draft ${n} campaign email${n>1?"s":""} for “${cp.name}”`,why:"These follow-ups are due today. One click writes them; then you send.",go:"Draft them",run:async()=>{const k=await draftDue(cp);showView("emails");say(`Drafted ${k}.`);},done:()=>draftDue(cp)});}
+  posts.filter(postDueNow).forEach(p=>A.push({key:"spost:"+p.id,score:40,title:`Post your ${p.channel||"social"} update now`,why:`Scheduled for ${p.time||"09:00"} today. Copy it, post it, then press Done.`,go:"Copy and open it",run:async()=>{showView("posts");try{await navigator.clipboard.writeText(p.text||"");say("Copied. Paste it into "+(p.channel||"the app")+".");}catch(e){}},done:()=>savePost(p.id,{status:"Posted",postedAt:Date.now()})}));
+  const needEng=posts.find(p=>p.status==="Posted"&&p.postedAt&&Date.now()-p.postedAt>36e5*24&&Date.now()-p.postedAt<864e5*10&&!(p.eng&&p.eng.impressions));
+  if(needEng)A.push({key:"eng:"+needEng.id,score:12,title:`Log the numbers on your ${needEng.channel} post`,why:"Thirty seconds of views and reactions tells the CRM which posts bring you leads.",go:"Log them",run:()=>{showView("posts");setTimeout(()=>{const t=$("post-"+needEng.id);if(t)t.scrollIntoView({behavior:"smooth",block:"center"});},350);},done:()=>{}});
+  const ap=posts.find(p=>p.status==="Approved"&&(!p.date||p.date<=t));
+  if(ap)A.push({key:"post:"+ap.id,score:22,title:`Publish today's ${ap.channel} post`,why:"It's approved. Showing up consistently is how people find you.",go:"Open the post",run:()=>showView("posts"),done:()=>savePost(ap.id,{status:"Posted"})});
+  const dr=posts.filter(p=>p.status==="Draft").length;
+  if(dr)A.push({key:"approve:"+t,score:9,title:`Approve ${Math.min(dr,3)} social post${dr>1?"s":""}`,why:`${dr} draft${dr>1?"s are":" is"} waiting. Edit lightly and mark Approved.`,go:"Review posts",run:()=>showView("posts"),done:()=>{}});
+  const isDone=new Set(focusDoc.date===t?focusDoc.done:[]);
+  return A.filter(a=>!isDone.has(a.key)).sort((a,b)=>b.score-a.score);}
+function renderFocus(){const acts=buildActions();const live=acts.filter(a=>!skipped.has(a.key));const a=live[0]||acts[0];
+  window.__focus=a;
+  if(!a){$("nxEyebrow").textContent="All clear";$("nxTitle").textContent=contacts.length?"Nothing urgent. Add a lead or write a post.":"Start by adding your first lead.";$("nxWhy").textContent=contacts.length?"Your follow-ups are handled. Use this time to grow the pipeline.":"Open the Lead finder and add an organization that fits.";["nxGo","nxDone","nxSkip","nxSay"].forEach(i=>$(i).hidden=true);}
+  else{$("nxEyebrow").textContent="Your next move";$("nxTitle").textContent=a.title;$("nxWhy").textContent=a.why;$("nxGo").textContent=a.go;["nxGo","nxDone","nxSkip","nxSay"].forEach(i=>$(i).hidden=false);}
+  $("nxCount").textContent=acts.length>1?`${acts.length-1} more after this. You only need to look at this one.`:"";
+  const q=$("queue");q.replaceChildren();acts.slice(0,3).forEach((x,i)=>q.append(el("li",{class:skipped.has(x.key)?"done":""},el("span",{class:"num"},i+1),el("span",null,x.title))));
+  if(!acts.length)q.append(el("li",null,el("span",{class:"num"},"✓"),el("span",null,"Nothing queued.")));
+  const w=$("wins");w.replaceChildren();const wins=focusDoc.date===today()?focusDoc.wins||[]:[];if(wins.length){w.append(el("span",{class:"hint"},`Done today (${wins.length}):`));wins.slice(-6).forEach(x=>w.append(el("span",{class:"win"},"✓ "+x)));}}
+$("nxGo").onclick=()=>{const a=window.__focus;if(a)a.run();};
+$("nxSkip").onclick=()=>{const a=window.__focus;if(a){skipped.add(a.key);renderFocus();}};
+$("nxSay").onclick=()=>{const a=window.__focus;if(a)say(a.title+". "+a.why,true);};
+$("nxDone").onclick=async()=>{const a=window.__focus;if(!a)return;const t=today();
+  if(focusDoc.date!==t)focusDoc={date:t,done:[],wins:[]};
+  focusDoc.done=focusDoc.done.concat([a.key]);focusDoc.wins=(focusDoc.wins||[]).concat([a.title.replace(/^(Follow up with|Introduce yourself to|Send your draft to|Add|Publish|Set the next date with|Approve) /,"")]);
+  await put("focus","today",focusDoc);try{await a.done();}catch(e){}renderFocus();
+  const n=focusDoc.wins.length;say(n===1?"First win of the day. Next one's ready.":`${n} done today. Keep going.`);};
+
+// sprint timer
+let tLen=25*60,tLeft=25*60,tInt=null;
+function drawT(){const m=Math.floor(tLeft/60),s=tLeft%60;$("ringTxt").textContent=m+":"+String(s).padStart(2,"0");$("ring").style.setProperty("--p",String(Math.round((1-tLeft/tLen)*100)));}
+document.querySelectorAll("[data-min]").forEach(b=>b.onclick=()=>{clearInterval(tInt);tInt=null;tLen=tLeft=Number(b.dataset.min)*60;$("tStart").textContent="Start";drawT();});
+$("tStart").onclick=()=>{if(tInt){clearInterval(tInt);tInt=null;$("tStart").textContent="Resume";return;}
+  $("tStart").textContent="Pause";tInt=setInterval(()=>{tLeft=Math.max(0,tLeft-1);drawT();if(!tLeft){clearInterval(tInt);tInt=null;$("tStart").textContent="Start";tLeft=tLen;say("Sprint done. Mark what you finished, then take a short break.",true);}},1000);};
+$("tReset").onclick=()=>{clearInterval(tInt);tInt=null;tLeft=tLen;$("tStart").textContent="Start";drawT();};
+drawT();
+
+// strategist
+function renderStrategy(s){const box=$("strat");box.replaceChildren();if(!s||!s.headline){box.append(el("span",{class:"hint"},"Ask for a plan built from everything in your CRM: where the money is, what to do this week and what to stop doing."));return;}
+  box.append(el("strong",null,s.headline));const ol=el("ol");(Array.isArray(s.moves)?s.moves:[]).slice(0,3).forEach(m=>ol.append(el("li",null,el("strong",null,String(m.action||"")),m.why?el("div",{class:"o"},String(m.why)):null)));box.append(ol);
+  if(s.avoid)box.append(el("div",{class:"avoid"},"Stop or skip: "+s.avoid));if(s.at)box.append(el("div",{class:"hint"},"Updated "+new Date(s.at).toLocaleString()));}
+$("stratBtn").onclick=async()=>{if(!sample){say("The strategist needs Claude, which isn't available in this view.");return;}
+  const b=$("stratBtn");b.disabled=true;$("strat").replaceChildren(el("span",{class:"hint"},"Thinking through your pipeline…"));
+  const data={today:today(),deals:contacts.map(c=>({name:c.name,type:c.type,program:c.program,stage:c.stage,lifecycle:c.lifecycle,value:c.value,followUp:c.followUp,lastContacted:c.lastContacted,next:c.nextStep})),emailsSent7d:emails.filter(m=>m.status==="Sent").length,draftEmails:emails.filter(m=>m.status==="Draft").length,leads:leads.filter(l=>!l.addedContactId).map(l=>({name:l.name,fit:l.fit,program:l.program})),posts:{draft:posts.filter(p=>p.status==="Draft").length,approved:posts.filter(p=>p.status==="Approved").length}};
+  try{const r=await sample.json(`You are a blunt, practical revenue strategist for Quentel Smith, a solo founder of Clear2Career (career programs; individual offer Position2Hired from $497; group seat bundles for colleges, workforce boards, churches). Goal: first 5 paying clients, then group contracts. He works a full-time job and does best with very few, very concrete priorities.
+CRM data: ${JSON.stringify(data).slice(0,20000)}
+Reply with only JSON: {"headline":"one sentence on where the money is this week","moves":[{"action":"specific action naming the contact or lead","why":"one short sentence"}] (exactly 3, highest revenue impact first),"avoid":"one thing to stop or skip this week"}. Use only names in the data; never invent contacts or results.`,{modelTier:"complex",cache:false});
+    const s={headline:String(r.headline||""),moves:Array.isArray(r.moves)?r.moves.slice(0,3).map(m=>({action:String(m.action||""),why:String(m.why||"")})):[],avoid:String(r.avoid||""),at:Date.now()};
+    renderStrategy(s);await put("focus","strategy",s);say(s.headline,true);}
+  catch(e){renderStrategy(null);say(e.code==="not_granted"?"Claude wasn't allowed for this page.":"The strategist couldn't finish. Try again.");}
+  finally{b.disabled=false;}};
+
+// brand logo (uploaded once, kept with the CRM)
+function showLogo(url){const img=$("logoImg");if(url&&(/^\/_blob\//.test(url)||/^https:\/\//.test(url))){img.src=url;img.parentNode.hidden=false;$("wordmark").hidden=true;}$("logoBtn").textContent="Change logo";}
+$("logoBtn").onclick=()=>$("logoFile").click();
+
+// ---------- Fit scoring ----------
+function fitInfo(n){n=Number(n)||0;return n>=8?{cls:"fit-great",label:"Great fit"}:n>=6?{cls:"fit-good",label:"Good fit"}:n>=4?{cls:"fit-maybe",label:"Maybe"}:{cls:"fit-no",label:"Not a fit"};}
+function fitChip(n,short){const f=fitInfo(n);return el("span",{class:"chip "+f.cls,title:"Fit score out of 10"},`${n}/10${short?"":" · "+f.label}`);}
+function renderFitBox(c){const b=$("fitBox");b.replaceChildren();
+  if(!c||!c.id){b.hidden=true;return;}b.hidden=false;
+  if(!c.fit){b.append(el("div",{class:"top"},el("strong",null,"Fit score"),el("span",{class:"hint"},"Not scored yet."),el("button",{type:"button",class:"small",onclick:()=>scoreContacts([c])},"Score fit")));return;}
+  const f=fitInfo(c.fit);
+  b.append(el("div",{class:"top"},el("span",{class:"big"},c.fit+"/10"),el("span",{class:"chip "+f.cls},f.label),c.bestProgram&&c.bestProgram!==c.program?el("span",{class:"o"},"Better match: "+c.bestProgram):c.bestProgram?el("span",{class:"o"},"Best program: "+c.bestProgram):null,el("button",{type:"button",class:"small ghost",onclick:()=>scoreContacts([c])},"Rescore")));
+  if(c.fitWhy)b.append(el("div",null,c.fitWhy));
+  const pros=Array.isArray(c.fitPros)?c.fitPros:[],cons=Array.isArray(c.fitCons)?c.fitCons:[];
+  if(pros.length){const ul=el("ul",{class:"pro"});pros.forEach(p=>ul.append(el("li",null,String(p))));b.append(el("div",null,el("div",{class:"hint"},"Why it fits"),ul));}
+  if(cons.length){const ul=el("ul",{class:"con"});cons.forEach(p=>ul.append(el("li",null,String(p))));b.append(el("div",null,el("div",{class:"hint"},"Watch out for"),ul));}}
+async function scoreContacts(list){if(!sample){say("Fit scoring needs Claude, which isn't available in this view.");return 0;}
+  list=list.filter(Boolean).slice(0,15);if(!list.length)return 0;say(`Scoring ${list.length} contact${list.length>1?"s":""}…`);
+  const data=list.map(c=>({id:c.id,name:c.name,type:c.type,category:c.org,role:c.role||c.contactTitle,person:c.contactPerson,program:c.program,stage:c.stage,lifecycle:c.lifecycle,source:c.source,notes:(c.notes||[]).slice(-4).map(n=>n.text),emails:emails.filter(m=>m.contactId===c.id&&m.status!=="Draft").map(m=>m.status+": "+m.subject)}));
+  try{const r=await sample.json(`You score sales fit for Clear2Career, a career services business in Midlothian, Virginia run by Quentel Smith (9+ years in healthcare revenue cycle). Programs: Cap2Map (students and recent grads choosing a first direction; sold to colleges, high schools, districts), Tired2Hired (mid-career professionals who feel stuck; sold to employers, churches, workforce programs, or to individuals), Gap2Hired (people returning to work after a gap, including caregiving, layoffs, health, reentry; sold to workforce boards, reentry and community programs), Position2Hired (one-on-one done-with-a-strategist for individuals, from $497). Group buyers purchase one-time seat bundles.
+For each contact, judge how likely they are to buy in the next 90 days and how well the program fits them. Consider: do they serve the right population, do they run career or workforce programs, budget and buying power, distance from Richmond, decision-maker access, and any history in the notes or emails. Be honest; low scores are useful. Use only the data given; never invent facts.
+Contacts: ${JSON.stringify(data)}
+Reply with only JSON: {"scores":[{"id":"...","fit":1-10,"bestProgram":"Cap2Map|Tired2Hired|Gap2Hired|Position2Hired","why":"one plain sentence","pros":["up to 3 short reasons it fits"],"cons":["up to 2 short concerns"]}]}`,{cache:false});
+    const arr=r&&Array.isArray(r.scores)?r.scores:[];let n=0;
+    for(const s of arr){const c=contacts.find(x=>x.id===s.id);if(!c)continue;const fit=Math.max(1,Math.min(10,Math.round(Number(s.fit)||0)));if(!fit)continue;
+      await saveContact(c.id,{fit,bestProgram:PROGRAMS.includes(s.bestProgram)?s.bestProgram:"",fitWhy:String(s.why||""),fitPros:(Array.isArray(s.pros)?s.pros:[]).slice(0,3).map(String),fitCons:(Array.isArray(s.cons)?s.cons:[]).slice(0,2).map(String),fitAt:Date.now()});n++;}
+    if(editingId&&$("dlg").open)renderFitBox(contacts.find(x=>x.id===editingId));
+    say(`Scored ${n}.`);return n;}
+  catch(e){say(e.code==="not_granted"?"Claude wasn't allowed for this page.":"Couldn't score right now. Try again.");return 0;}}
+$("scoreAll").onclick=async()=>{const un=contacts.filter(c=>!c.fit&&!["Won","Lost"].includes(c.stage));if(!un.length){say("Everyone open is already scored.");return;}
+  const b=$("scoreAll");b.disabled=true;let done=0;for(let i=0;i<un.length;i+=15){$("scoreNote").textContent=`Scoring ${Math.min(i+15,un.length)} of ${un.length}…`;done+=await scoreContacts(un.slice(i,i+15));}
+  $("scoreNote").textContent="";b.disabled=false;say(`Scored ${done} contact${done===1?"":"s"}. Open any card to see why.`,true);};
+
+// ---------- Gmail ----------
+let mcp=null;
+const EMAIL_RE=/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+function mailTarget(){const c=contacts.find(x=>x.id===$("m-contact").value);return c&&EMAIL_RE.test((c.email||"").trim())?{c,to:c.email.trim()}:{c,to:null};}
+function gmailErr(e){const m={not_granted:"Gmail access wasn't allowed for this page.",server_not_connected:"Gmail isn't connected on your account. Reconnect it in claude.ai connector settings.",tool_error:"Gmail refused that request."};return m[e&&e.code]||"Gmail didn't respond. Try again.";}
+$("m-gsend").onclick=async()=>{const {c,to}=mailTarget();if(!c){say("Choose who the email is to first.");return;}
+  if(!to){say(`Add an email address for ${c.name} first (open the contact, then Email).`);openEdit(c.id);return;}
+  if(!$("m-subject").value.trim()){say("Add a subject first.");$("m-subject").focus();return;}
+  const b=$("m-gsend");b.disabled=true;b.textContent="Sending…";
+  try{const r=await mcp.callTool("Gmail","send_message",{to:[to],subject:$("m-subject").value.trim(),body:$("m-body").value,includeSignature:true});
+    const p=(r&&r.payload)||{};const id=await saveMail("Sent");
+    if(id){const m=emails.find(x=>x.id===id);if(m&&p.threadId){m.gmailThreadId=String(p.threadId);await put("emails",id,strip(m));}}
+    say(`Sent to ${to} from your Gmail. ${c.name} is updated.`);clearMail();}
+  catch(e){say(gmailErr(e));}
+  finally{b.disabled=false;b.textContent="Send with Gmail";}};
+$("m-gdraft").onclick=async()=>{const {c,to}=mailTarget();if(!c){say("Choose who the email is to first.");return;}
+  try{await mcp.callTool("Gmail","create_draft",{to:to?[to]:[],subject:$("m-subject").value.trim(),body:$("m-body").value,includeSignature:true});await saveMail("Draft");say("Saved to your Gmail drafts too.");}
+  catch(e){say(gmailErr(e));}};
+function gdate(d){return d.replace(/-/g,"/");}
+$("gCheck").onclick=async()=>{const b=$("gCheck");b.disabled=true;b.textContent="Checking…";let found=0,checked=0;
+  try{const targets=contacts.filter(c=>EMAIL_RE.test((c.email||"").trim())&&emails.some(m=>m.contactId===c.id&&m.status==="Sent"));
+    for(const c of targets.slice(0,25)){checked++;
+      const since=emails.filter(m=>m.contactId===c.id&&m.status==="Sent").map(m=>m.date||"").sort()[0]||today();
+      const r=await mcp.callTool("Gmail","search_threads",{query:`from:${c.email.trim()} after:${gdate(since)}`,pageSize:5,view:"THREAD_VIEW_SUMMARY"},{cache:false});
+      const threads=(r&&r.payload&&Array.isArray(r.payload.threads))?r.payload.threads:[];
+      for(const t of threads){const tid=String(t.id||"");if(!tid||emails.some(m=>m.gmailReplyId===tid))continue;
+        const msg=Array.isArray(t.messages)&&t.messages[0]||{};
+        const id=newId("m");const body={contactId:c.id,subject:String(msg.subject||"Reply"),body:String(msg.snippet||""),status:"Received",date:today(),gmailReplyId:tid,updatedAt:Date.now()};
+        emails.push({id,...body});await put("emails",id,body);await onReplyReceived(c.id,body.subject);found++;}}
+    say(checked?(found?`Found ${found} new repl${found===1?"y":"ies"}. Those contacts moved to Prospect.`:`No new replies from ${checked} contact${checked===1?"":"s"}.`):"No one with an email address has been emailed yet.",true);render();}
+  catch(e){say(gmailErr(e));}
+  finally{b.disabled=false;b.textContent="Check Gmail for replies";}};
+
+// ---------- Campaigns ----------
+let campaigns=[],editingCamp=null;
+PROGRAMS.forEach(p=>$("ce-program").append(el("option",null,p)));
+function audienceOf(cp){const a=cp.audience||{};const lifes=Array.isArray(a.lifecycle)?a.lifecycle:[];
+  return contacts.filter(c=>!["Won","Lost"].includes(c.stage)&&(!a.type||c.type===a.type)&&(!a.program||c.program===a.program)&&(!lifes.length||lifes.includes(c.lifecycle||"Lead")));}
+function campMail(cp){return emails.filter(m=>m.campaignId===cp.id);}
+function replied(cp,cid){const since=cp.launchedAt?ymd(new Date(cp.launchedAt)):"";return emails.some(m=>m.contactId===cid&&m.status==="Received"&&(m.date||"")>=since);}
+function members(cp){const s=new Set(cp.enrolled||[]);if(cp.status==="Active"&&cp.autoEnroll!==false)audienceOf(cp).forEach(c=>s.add(c.id));return [...s];}
+function dueSteps(cp){const steps=Array.isArray(cp.steps)?cp.steps:[];if(!steps.length||cp.status!=="Active")return[];const out=[],t=today();
+  for(const cid of members(cp)){const c=contacts.find(x=>x.id===cid);if(!c||["Won","Lost"].includes(c.stage)||replied(cp,cid))continue;
+    const mine=campMail(cp).filter(m=>m.contactId===cid);if(mine.some(m=>m.status==="Draft"))continue;
+    if(!mine.length&&emails.some(m=>m.contactId===cid&&m.status==="Draft"&&!m.campaignId))continue;
+    const sent=mine.filter(m=>m.status==="Sent").sort((a,b)=>(a.step||0)-(b.step||0));const next=sent.length?Math.max(...sent.map(m=>m.step||0))+1:0;
+    if(next>=steps.length)continue;
+    if(next>0){const prev=sent.find(m=>(m.step||0)===next-1);const gap=(Number(steps[next].day)||0)-(Number(steps[next-1].day)||0);const d=new Date((prev&&prev.date||t)+"T12:00:00");d.setDate(d.getDate()+gap);if(ymd(d)>t)continue;}
+    out.push({cp,c,step:next});}
+  return out;}
+async function draftDue(cp){const due=dueSteps(cp);let n=0;
+  for(const d of due){const s=cp.steps[d.step];const id=newId("m");const body={contactId:d.c.id,campaignId:cp.id,step:d.step,subject:fill(s.subject||"",d.c),body:fill(s.body||"",d.c),status:"Draft",date:"",updatedAt:Date.now()};emails.push({id,...body});await put("emails",id,body);n++;}
+  render();return n;}
+function renderCamps(){const box=$("camps");box.replaceChildren();
+  if(!campaigns.length){box.append(el("div",{class:"empty"},"No campaigns yet. Start one for the group you most want to reach."));return;}
+  for(const cp of campaigns){const ms=campMail(cp),sent=ms.filter(m=>m.status==="Sent"),drafts=ms.filter(m=>m.status==="Draft").length;
+    const mem=members(cp),enrolled=mem.length,rep=mem.filter(id=>replied(cp,id)).length,due=dueSteps(cp).length;
+    box.append(el("article",{class:"box"},
+      el("div",{class:"meta"},el("span",{class:"n"},cp.name||"Untitled campaign"),el("span",{class:"chip "+(cp.status==="Active"?"":"line")},cp.status||"Draft")),
+      cp.goal?el("span",{class:"o"},cp.goal):null,
+      el("span",{class:"chips"},el("span",{class:"chip line"},`${(cp.steps||[]).length} steps`),el("span",{class:"chip line"},`${enrolled||audienceOf(cp).length} ${enrolled?"enrolled":"match"}`),el("span",{class:"chip line"},`${sent.length} sent`),el("span",{class:"chip line"},`${rep} replied${enrolled?" · "+Math.round(rep/enrolled*100)+"%":""}`)),
+      drafts?el("span",{class:"o"},`${drafts} draft${drafts>1?"s":""} waiting in Emails`):null,
+      el("div",{class:"meta"},el("button",{type:"button",class:"small",onclick:()=>openCamp(cp.id)},"Edit"),
+        cp.status==="Active"?el("button",{type:"button",class:"small primary",disabled:!due,onclick:async()=>{const n=await draftDue(cp);say(n?`Drafted ${n} email${n>1?"s":""}. They're in the Emails tab.`:"Nothing due yet.");}},due?`Draft ${due} due email${due>1?"s":""}`:"Nothing due"):null,
+        cp.status==="Active"?el("button",{type:"button",class:"small ghost",onclick:()=>saveCamp({...cp,status:"Paused"})},"Pause"):el("button",{type:"button",class:"small ghost",onclick:()=>openCamp(cp.id)},"Review and launch"))));}}
+function stepRow(s,i){return el("div",{class:"box","data-step":i},
+  el("div",{class:"meta"},el("strong",null,"Step "+(i+1)),el("label",{style:"flex-direction:row;align-items:center;gap:6px"},"Send on day",el("input",{type:"number",min:"0",value:String(s.day??0),style:"width:70px","data-f":"day"})),el("button",{type:"button",class:"small ghost",onclick:()=>{collectSteps();editingCamp.steps.splice(i,1);drawSteps();}},"Remove")),
+  el("input",{"data-f":"subject",value:s.subject||"",placeholder:"Subject (use {first} and {org})"}),
+  (()=>{const t=el("textarea",{"data-f":"body",rows:"6"});t.value=s.body||"";return t;})());}
+function drawSteps(){const b=$("ce-steps");b.replaceChildren();(editingCamp.steps||[]).forEach((s,i)=>b.append(stepRow(s,i)));if(!(editingCamp.steps||[]).length)b.append(el("div",{class:"empty"},"No steps yet. Add one, or let Claude write a 3-step sequence."));}
+function collectSteps(){editingCamp.steps=[...$("ce-steps").querySelectorAll("[data-step]")].map(r=>({day:Number(r.querySelector('[data-f="day"]').value)||0,subject:r.querySelector('[data-f="subject"]').value,body:r.querySelector('[data-f="body"]').value}));}
+function collectCamp(){collectSteps();editingCamp.name=$("ce-name").value.trim();editingCamp.goal=$("ce-goal").value.trim();
+  editingCamp.audience={type:$("ce-type").value,program:$("ce-program").value,lifecycle:[...$("ce-life").querySelectorAll("input:checked")].map(i=>i.value)};}
+function countAud(){collectCamp();const n=audienceOf(editingCamp).length;$("ce-count").textContent=`${n} contact${n===1?"":"s"} match this audience right now.`;}
+function openCamp(id){const cp=campaigns.find(x=>x.id===id);editingCamp=cp?JSON.parse(JSON.stringify(cp)):{id:null,name:"",goal:"",status:"Draft",audience:{type:"Organization",program:"",lifecycle:["Target","Lead"]},steps:[]};
+  $("ceTitle").textContent=cp?"Edit campaign":"New campaign";$("ce-name").value=editingCamp.name||"";$("ce-goal").value=editingCamp.goal||"";
+  $("ce-type").value=editingCamp.audience.type||"";$("ce-program").value=editingCamp.audience.program||"";
+  const lb=$("ce-life");lb.replaceChildren();LIFE.forEach(l=>{const cb=el("input",{type:"checkbox",value:l});cb.checked=(editingCamp.audience.lifecycle||[]).includes(l);cb.addEventListener("change",countAud);lb.append(el("label",{style:"flex-direction:row;align-items:center;gap:4px;font-size:13px;color:var(--ink)"},cb,l));});
+  $("ce-delwrap").hidden=!cp;$("ce-launch").textContent=editingCamp.status==="Active"?"Save and draft due emails":"Launch: enroll and draft first emails";
+  drawSteps();countAud();$("campEd").hidden=false;$("campEd").scrollIntoView({behavior:"smooth",block:"start"});}
+["ce-type","ce-program"].forEach(i=>$(i).addEventListener("change",countAud));
+$("newCamp").onclick=()=>openCamp(null);
+$("ce-cancel").onclick=()=>{$("campEd").hidden=true;editingCamp=null;};
+$("ce-addstep").onclick=()=>{collectSteps();const last=(editingCamp.steps||[]).slice(-1)[0];editingCamp.steps.push({day:last?(Number(last.day)||0)+4:0,subject:"",body:""});drawSteps();};
+async function saveCamp(cp){const id=cp.id||newId("k");const body={...cp,id:undefined,updatedAt:Date.now()};delete body.id;
+  const i=campaigns.findIndex(x=>x.id===id);if(i>=0)campaigns[i]={id,...body};else campaigns.push({id,...body});renderCamps();await put("campaigns",id,body);return id;}
+$("ce-save").onclick=async()=>{collectCamp();if(!editingCamp.name){$("ce-name").focus();return;}editingCamp.id=await saveCamp(editingCamp);say("Campaign saved.");};
+$("ce-launch").onclick=async()=>{collectCamp();if(!editingCamp.name){$("ce-name").focus();return;}if(!editingCamp.steps.length){say("Add at least one step first.");return;}
+  const aud=audienceOf(editingCamp).map(c=>c.id);const enrolled=Array.from(new Set([...(editingCamp.enrolled||[]),...aud]));
+  if(!enrolled.length){say("No contacts match this audience yet.");return;}
+  editingCamp={...editingCamp,status:"Active",enrolled,launchedAt:editingCamp.launchedAt||Date.now()};editingCamp.id=await saveCamp(editingCamp);
+  const cp=campaigns.find(x=>x.id===editingCamp.id);const n=await draftDue(cp);$("campEd").hidden=true;
+  say(`Campaign live. ${enrolled.length} enrolled, ${n} first email${n===1?"":"s"} drafted in the Emails tab. Contacts who already had a draft waiting keep that one.`);};
+$("ce-del").onclick=()=>{const w=$("ce-delwrap");w.replaceChildren("Delete this campaign? Its sent emails stay in the log. ",el("button",{type:"button",class:"small",onclick:async()=>{await removeDoc("campaigns",editingCamp.id);$("campEd").hidden=true;}},"Yes, delete"));};
+$("ce-ai").onclick=async()=>{if(!sample){say("Claude isn't available in this view.");return;}collectCamp();const b=$("ce-ai");b.disabled=true;say("Writing the sequence…");
+  const aud=audienceOf(editingCamp).slice(0,12).map(c=>({name:c.name,type:c.type,program:c.program,person:c.contactPerson,title:c.contactTitle}));
+  try{const r=await sample.json(`Write a 3-step cold email sequence for Quentel Smith, founder of Clear2Career (Midlothian, VA). Programs: Cap2Map (students/recent grads), Tired2Hired (mid-career professionals), Gap2Hired (returning to work after a gap), Position2Hired (done with a strategist, from $497). Organizations buy one-time seat bundles with a founder-led kickoff.
+Campaign goal: ${editingCamp.goal||"book discovery calls"}. Audience filter: ${JSON.stringify(editingCamp.audience)}. Sample of audience: ${JSON.stringify(aud)}.
+Rules: plain, warm, credible; each email under 120 words; no invented results, statistics, testimonials or client names; use {first} for the recipient's first name and {org} for the organization; sign "Quentel Smith, Clear2Career, clear2career.com". Step 1 introduces and asks for a 20-minute call; step 2 is a short follow-up offering a one-page overview; step 3 is a polite last note.
+Reply with only JSON: {"steps":[{"day":0,"subject":"...","body":"..."},{"day":4,...},{"day":10,...}]}`,{cache:false});
+    if(r&&Array.isArray(r.steps)){editingCamp.steps=r.steps.slice(0,5).map(s=>({day:Number(s.day)||0,subject:String(s.subject||""),body:String(s.body||"")}));drawSteps();say("Sequence written. Read it over, then launch.");}}
+  catch(e){say(e.code==="not_granted"?"Claude wasn't allowed for this page.":"Couldn't write that. Try again.");}finally{b.disabled=false;}};
+
+function say(text,speak){$("reply").textContent=text;if(speak&&tts){tts.speak(String(text).slice(0,1900)).catch(()=>{});}}
+
+$("briefBtn").onclick=()=>{const t=today();const open=contacts.filter(c=>!["Won","Lost"].includes(c.stage));
+  const over=open.filter(c=>c.followUp&&c.followUp<t),now=open.filter(c=>c.followUp===t);
+  const drafts=posts.filter(p=>p.status==="Draft").length,mailDrafts=emails.filter(m=>m.status==="Draft").length,newLeads=leads.filter(l=>!l.addedContactId).length;
+  const parts=[`You have ${open.length} open ${open.length===1?"deal":"deals"} worth ${money(open.reduce((s,c)=>s+(Number(c.value)||0),0))}.`];
+  if(now.length)parts.push(`Due today: ${now.map(c=>c.name+(c.nextStep?", "+c.nextStep:"")).join("; ")}.`);
+  if(over.length)parts.push(`Overdue: ${over.map(c=>c.name).join(", ")}.`);
+  if(!now.length&&!over.length)parts.push("No follow-ups due today.");
+  if(mailDrafts)parts.push(`${mailDrafts} email ${mailDrafts===1?"draft is":"drafts are"} ready to send.`);
+  if(newLeads)parts.push(`${newLeads} new ${newLeads===1?"lead is":"leads are"} waiting in the Lead finder.`);
+  parts.push(`${drafts} social ${drafts===1?"post is":"posts are"} waiting for approval.`);
+  say(parts.join(" "),true);};
+
+async function runCommand(){const text=$("cmdText").value.trim();if(!text)return;
+  if(!sample){say("Commands need Claude, which isn't available in this view. Use the buttons instead.");return;}
+  $("cmdGo").disabled=true;say("Thinking…");
+  const snap=contacts.map(c=>({id:c.id,name:c.name,person:c.contactPerson,org:c.org,stage:c.stage,lifecycle:c.lifecycle})).slice(0,300);
+  const prompt=`You parse commands for Quentel Smith's career-services CRM (Clear2Career). Today is ${today()} (${new Date().toLocaleDateString(undefined,{weekday:"long"})}).
+Deal stages: ${STAGES.join(", ")}. Lifecycle stages: ${LIFE.join(", ")}. Programs: ${PROGRAMS.join(", ")}. Post channels: ${CHANNELS.join(", ")}.
+Contacts: ${JSON.stringify(snap)}
+User said: """${text}"""
+Reply with ONLY one JSON object:
+{"action":"create"|"update"|"note"|"email_sent"|"reply_received"|"draft_email"|"post"|"answer","id":"existing contact id or null","fields":{"name","org","role","type","lifecycle","program","stage","value","followUp","email","phone","nextStep","source","contactPerson","contactTitle"},"note":"text or null","email":{"subject","body"} or null,"post":{"channel","text","topic"} or null,"reply":"one short sentence"}
+Rules: only fields given or clearly implied; dates as YYYY-MM-DD; colleges, workforce boards, churches, employers are type Organization. "email_sent" when they say they emailed/messaged someone (put a short subject in email.subject). "reply_received" when someone wrote back. "draft_email" to write an email for them to send (plain, warm, under 150 words, signed Quentel, no invented results). "post": a ready-to-publish post, no invented results or statistics, ending with an invitation to book a free 45-minute call at clear2career.com. If ambiguous between contacts, use "answer" and ask which.`;
+  try{const r=await sample.json(prompt,{cache:false});
+    const f=r&&r.fields&&typeof r.fields==="object"?r.fields:{};const clean={};
+    Object.keys(FIELDS).forEach(k=>{if(f[k]!=null&&f[k]!=="")clean[k]=k==="value"?Number(f[k])||0:String(f[k]);});
+    if(clean.stage&&!STAGES.includes(clean.stage))delete clean.stage;if(clean.lifecycle&&!LIFE.includes(clean.lifecycle))delete clean.lifecycle;
+    if(clean.followUp&&!/^\d{4}-\d{2}-\d{2}$/.test(clean.followUp))delete clean.followUp;
+    const ex=r.id&&contacts.find(c=>c.id===r.id);const subj=r.email&&r.email.subject?String(r.email.subject):"";
+    if(r.action==="create"&&clean.name){await createContact({...clean,notes:r.note?[{t:Date.now(),text:String(r.note)}]:[]});}
+    else if((r.action==="update"||r.action==="note")&&ex){if(clean.stage==="Won"&&!clean.lifecycle)clean.lifecycle="Client";await saveContact(ex.id,{...clean,notes:(ex.notes||[]).concat(r.note?[{t:Date.now(),text:String(r.note)}]:[])});}
+    else if((r.action==="email_sent"||r.action==="reply_received")&&ex){const status=r.action==="email_sent"?"Sent":"Received";const id=newId("m");const body={contactId:ex.id,subject:subj||(status==="Sent"?"Email":"Reply"),body:r.email&&r.email.body?String(r.email.body):"",status,date:today(),updatedAt:Date.now()};emails.push({id,...body});await put("emails",id,body);status==="Sent"?await onEmailSent(ex.id,body.subject):await onReplyReceived(ex.id,body.subject);}
+    else if(r.action==="draft_email"&&ex&&r.email){startEmail(ex.id,"");$("m-subject").value=subj;$("m-body").value=String(r.email.body||"");}
+    else if(r.action==="post"&&r.post&&r.post.text){await createPost({channel:CHANNELS.includes(r.post.channel)?r.post.channel:"LinkedIn",status:"Draft",date:today(),text:String(r.post.text),topic:String(r.post.topic||"")});showView("posts");}
+    render();say(String(r.reply||"Done."),true);$("cmdText").value="";}
+  catch(e){const m={not_granted:"Claude wasn't allowed for this page, so commands are off. The buttons still work.",rate_limited:"Too many requests right now. Try again in a minute.",invalid_json:"I couldn't understand that one. Try rephrasing it.",sampling_disabled:"Claude isn't available on this account here."};say(m[e.code]||"Something went wrong. Try again.");}
+  finally{$("cmdGo").disabled=false;}}
+$("cmdGo").onclick=runCommand;
+$("cmdText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();runCommand();}});
+
+(async()=>{try{mcp=await claude.use("mcp");}catch(e){mcp=null;}
+  $("gmailState").textContent=mcp?"Gmail · connected":"Gmail · open in Claude to sync";$("gmailState").classList.toggle("ok",!!mcp);
+  if(mcp){["m-gsend","m-gdraft","gCheck"].forEach(i=>$(i).hidden=false);$("m-sent").classList.remove("primary");$("m-note").textContent="Send with Gmail sends from the Gmail account you connected and updates the contact. Mark as sent is for emails you sent another way.";}
+  else{$("gState").textContent="Gmail isn't available in this view.";}})();
+(async()=>{try{tts=await claude.use("tts");}catch(e){}renderBrief();
+  try{sample=await claude.use("sample");}catch(e){}
+  if(!sample)$("aiHint").textContent="Voice and typed commands need Claude, which isn't available in this view.";
+  try{const d=await claude.use("dictation");
+    if(d){const mic=$("micBtn");mic.hidden=false;let base="",listening=false;
+      d.onPartial(({text})=>{$("cmdText").value=(base+" "+text).trim();});
+      d.onFinal(({text})=>{base=(base+" "+text).trim();$("cmdText").value=base;});
+      d.onState(({state,reason})=>{const was=listening;listening=state==="listening";mic.classList.toggle("on",listening);if(was&&!listening&&reason!=="hidden"&&base){const go=base;base="";$("cmdText").value=go;runCommand();}});
+      mic.onclick=()=>{if(listening){d.stop().catch(()=>{});return;}base="";$("cmdText").value="";d.start().catch(e=>{if(e&&e.code==="not_granted")mic.hidden=true;});};}}catch(e){}})();
+(async()=>{const banner=$("dbBanner");banner.hidden=false;
+  try{db=await claude.use("db");}catch(e){db=null;}
+  if(!db){banner.textContent="Records can't be loaded in this view. Open the page from your Claude account to use your CRM.";return;}
+  const got={};const done=k=>{got[k]=1;if(got.c&&got.p&&got.m&&got.l)banner.hidden=true;};
+  const fail=()=>{banner.textContent="Your records stopped syncing. Reload the page.";banner.hidden=false;};
+  db.collection("contacts").onSnapshot(s=>{contacts=s.docs.map(d=>({id:d.id,...d.data()}));done("c");render();},fail);
+  db.collection("posts").onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...d.data()}));done("p");renderPosts();renderStats();renderFocus();},fail);
+  db.collection("emails").onSnapshot(s=>{emails=s.docs.map(d=>({id:d.id,...d.data()}));done("m");renderEmails();renderStats();renderShell();renderBrief();},fail);
+  db.collection("leads").onSnapshot(s=>{leads=s.docs.map(d=>({id:d.id,...d.data()}));done("l");renderLeads();renderFocus();renderShell();},fail);
+  db.collection("campaigns").onSnapshot(s=>{campaigns=s.docs.map(d=>({id:d.id,...d.data()}));renderCamps();renderFocus();},()=>{});
+  db.doc("focus/today").onSnapshot(s=>{if(s.exists){focusDoc={date:"",done:[],wins:[],...s.data()};renderFocus();}},()=>{});
+  db.doc("focus/strategy").onSnapshot(s=>{if(s.exists)renderStrategy(s.data());},()=>{});
+  db.doc("focus/brief").onSnapshot(s=>{briefDoc=s.exists?s.data():null;renderBrief();},()=>{});
+  db.doc("settings/salesroom").onSnapshot(s=>{if(s.exists){srDoc={videos:{},links:{},...s.data()};if(curView==="sales")renderSales();}},()=>{});
+  db.doc("settings/brand").onSnapshot(s=>{if(s.exists)showLogo(s.data().logoUrl);},()=>{});
+  try{const assets=await claude.use("assets");assetsApi=assets;
+    if(assets){$("logoBtn").hidden=false;
+      $("logoFile").addEventListener("change",async()=>{const f=$("logoFile").files[0];if(!f)return;$("logoBtn").textContent="Uploading…";
+        try{const r=await assets.upload(f);await db.doc("settings/brand").set({logoUrl:r.url,logoId:r.id,updatedAt:Date.now()});showLogo(r.url);say("Logo saved.");}
+        catch(e){$("logoBtn").textContent="Add your logo";say("Couldn't upload that file. Try a PNG under 20 MB.");}});}}catch(e){}})();
+// ---------- Shell: greeting, badges, page transitions ----------
+const VIEWS=["focus","pipeline","contacts","emails","campaigns","sales","leads","posts"];
+let curView="focus";
+function showView(v){if(!VIEWS.includes(v))v="focus";
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===v)));
+  VIEWS.forEach(x=>{const s=$("view-"+x);if(s)s.hidden=x!==v;});
+  const s=$("view-"+v);if(s&&v!==curView){s.classList.remove("view-enter");void s.offsetWidth;s.classList.add("view-enter");}
+  if(v!==curView&&window.scrollY>120)window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  curView=v;if(v==="sales")renderSales();if(v==="posts")renderPosts();}
+function renderShell(){const h=new Date().getHours();
+  $("todayTxt").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  $("helloTxt").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Quentel.";
+  const dr=emails.filter(m=>m.status==="Draft").length;const be=$("bEmails");be.hidden=!dr;be.textContent=dr;
+  const nl=leads.filter(l=>!l.addedContactId).length;const bl=$("bLeads");bl.hidden=!nl;bl.textContent=nl;}
+
+// ---------- Morning brief ----------
+let briefDoc=null;
+function localBrief(){const t=today();const acts=buildActions();
+  const wk=new Date();wk.setDate(wk.getDate()-7);const w=ymd(wk);
+  const open=contacts.filter(c=>!["Won","Lost"].includes(c.stage));
+  return{date:t,local:true,headline:acts.length?`Start with this: ${acts[0].title}.`:"Nothing urgent today. Use the time to add leads and schedule a post.",
+    moves:acts.slice(0,3).map(a=>({title:a.title,why:a.why})),
+    numbers:{followUpsDue:open.filter(c=>c.followUp&&c.followUp<=t).length,drafts:emails.filter(m=>m.status==="Draft").length,sent7d:emails.filter(m=>m.status==="Sent"&&(m.date||"")>=w).length,replies7d:emails.filter(m=>m.status==="Received"&&(m.date||"")>=w).length,newLeads:leads.filter(l=>!l.addedContactId).length,pipeline:open.reduce((s,c)=>s+(Number(c.value)||0),0)}};}
+function renderBrief(){const b=briefDoc&&briefDoc.date===today()?briefDoc:localBrief();
+  $("brWhen").textContent=b.local?"Today at a glance":"Morning brief · "+fmt(b.date);
+  $("brHead").textContent=String(b.headline||"");
+  const ol=$("brMoves");ol.replaceChildren();(Array.isArray(b.moves)?b.moves:[]).slice(0,3).forEach(m=>ol.append(el("li",null,String(m.title||""))));
+  const n=b.numbers||{};const box=$("brNums");box.replaceChildren();
+  [[n.followUpsDue,"Follow-ups due"],[n.drafts,"Drafts ready"],[n.newLeads,"New leads"],[n.sent7d,"Sent this week"]].forEach(([v,l])=>box.append(el("div",null,el("strong",null,String(v??0)),el("span",null,l))));
+  $("brSub").textContent=b.local?"Your full brief arrives at 6:43 AM.":(n.replies7d?`${n.replies7d} repl${n.replies7d>1?"ies":"y"} this week · `:"")+(n.pipeline?money(n.pipeline)+" in open deals":"");
+  $("brPlay").hidden=!tts;window.__brief=b;}
+$("brPlay").onclick=()=>{const b=window.__brief;if(!b||!tts)return;const moves=(b.moves||[]).map((m,i)=>`${i+1}. ${m.title}.`).join(" ");tts.speak(String(`${$("helloTxt").textContent} ${b.headline} ${moves}`).slice(0,1900)).catch(()=>{});};
+
+// ---------- Sales Room ----------
+const DECKS={
+ "Cap2Map":{aud:"Colleges and schools",video:["How Cap2Map turns one semester into a launch plan for every student","A short walkthrough: how the program runs, what each student leaves with and how a seat bundle works."],
+  slides:[["dark","Cap2Map · Clear2Career","A clear direction for every student",["A structured career program for students choosing their first path."]],
+   ["","The problem","Students graduate without a direction",["Choosing a first career feels like guessing","Career centers are stretched thin","Resumes and LinkedIn profiles start from a blank page"]],
+   ["","The method","The TASSEL method",["Target: pick a direction worth testing","Assess strengths and gaps","Shape the resume, profile and story","Launch with a focused search plan"]],
+   ["","Outcomes","What each student leaves with",["A clear first-career target","A finished resume and LinkedIn profile","A 90-day launch plan they can follow"]],
+   ["","Delivery","How a pilot runs",["One cohort or class to start","Kickoff led by Quentel","Self-paced app plus live check-ins","Simple progress report for your team"]],
+   ["","Investment","Seat bundle pricing",["One-time seat bundle per cohort","No per-student subscriptions","Price set before the pilot starts"]],
+   ["","Who we are","About Quentel Smith",["Founder of Clear2Career, Richmond, VA","Career programs for students, career changers and people returning to work"]],
+   ["heat","Next step","A 20-minute call",["Pick one class or cohort for a spring pilot","info@clear2career.com · clear2career.com"]]]},
+ "Gap2Hired":{aud:"Workforce boards and reentry programs",video:["How Gap2Hired helps people return to work with confidence","A short walkthrough of the program and what each participant leaves with."],
+  slides:[["dark","Gap2Hired · Clear2Career","Back to work, with a plan",["A structured program for people returning after time away."]],
+   ["","The problem","A gap on the resume stops good people",["Applicants don't know how to explain the gap","Confidence drops with every silent application","Case managers have little time for resume work"]],
+   ["","The approach","Turn the gap into a story",["Honest framing employers respect","Skills from life, caregiving and service made visible","Targets matched to where they are now"]],
+   ["","Outcomes","What each participant leaves with",["A resume that addresses the gap","A short, confident answer for interviews","A focused list of employers to approach"]],
+   ["","Delivery","How a pilot runs",["One cohort to start","Kickoff led by Quentel","App plus live group sessions","Progress report for your program"]],
+   ["","Investment","Seat bundle pricing",["One-time seat bundle per cohort","Fits grant and program budgets","Price set before the pilot starts"]],
+   ["","Who we are","About Quentel Smith",["Founder of Clear2Career, Richmond, VA","Career programs for every stage of a career"]],
+   ["heat","Next step","A 20-minute call",["Choose a cohort for a pilot","info@clear2career.com · clear2career.com"]]]},
+ "Tired2Hired":{aud:"Employers, churches and professional groups",video:["How Tired2Hired helps mid-career professionals make their next move","A short walkthrough of the program for teams, ministries and member groups."],
+  slides:[["dark","Tired2Hired · Clear2Career","The next move, made on purpose",["A program for mid-career professionals ready for what's next."]],
+   ["","The problem","Experienced people feel stuck",["Years of experience, but an outdated resume","Unclear which roles fit what they want now","Job searches drag on for months"]],
+   ["","The approach","Clarity first, then the search",["Name the next role worth pursuing","Rebuild the resume and LinkedIn around it","A weekly plan that fits a busy schedule"]],
+   ["","Outcomes","What each participant leaves with",["A clear target role","A rebuilt resume and profile","A search plan they can keep up with"]],
+   ["","Delivery","How a group program runs",["A group of members or employees","Kickoff led by Quentel","App plus live sessions","Simple summary for the organizer"]],
+   ["","Investment","Group pricing",["One-time seat bundle per group","Works as a member or employee benefit","Price set before the group starts"]],
+   ["","Who we are","About Quentel Smith",["Founder of Clear2Career, Richmond, VA","Career programs for every stage of a career"]],
+   ["heat","Next step","A 20-minute call",["Pick a group to start with","info@clear2career.com · clear2career.com"]]]},
+ "Position2Hired":{aud:"Individual clients",video:["What working one-on-one with Quentel looks like","A short walkthrough of Position2Hired from first call to finished materials."],
+  slides:[["dark","Position2Hired · Clear2Career","Your next role, positioned to win",["One-on-one career coaching with Quentel Smith."]],
+   ["","Sound familiar?","Applying everywhere, hearing nothing",["Dozens of applications, few callbacks","A resume that undersells you","No clear story for interviews"]],
+   ["","The approach","Position, then pursue",["Pick the roles that fit","Rebuild your resume and LinkedIn around them","Practice the story you'll tell"]],
+   ["","What you get","What you leave with",["A targeted resume and LinkedIn profile","A clear interview story","A weekly search plan"]],
+   ["","How it works","Working together",["A free 45-minute discovery call","One-on-one sessions with Quentel","Feedback until your materials are ready"]],
+   ["","Investment","Packages",["Packages start at $497","Exact scope agreed on the discovery call"]],
+   ["","Who we are","About Quentel Smith",["Founder of Clear2Career, Richmond, VA","Career programs for every stage of a career"]],
+   ["heat","Next step","Book your free call",["clear2career.com","info@clear2career.com"]]]}};
+const TALK={"Cap2Map":["Ask: what do students struggle with most when they choose a first career?","Show slide 4: what each student leaves with.","Offer a pilot with one class; price set before it starts.","Close: book a 20-minute follow-up with whoever approves budget."],
+ "Gap2Hired":["Ask: what stops your participants after training, at the application stage?","Show slide 3: turning the gap into a story.","Offer one cohort as a pilot that fits their current grant cycle.","Close: ask who signs off and book a follow-up with them."],
+ "Tired2Hired":["Ask: how many of your people are quietly looking for their next role?","Show slide 4: what each participant leaves with.","Offer a small group as a member or employee benefit.","Close: agree on a start date and who will promote it."],
+ "Position2Hired":["Ask: what roles are you going after, and what's happened so far?","Show slide 3: position, then pursue.","Walk through the package and what's included.","Close: book the first session or send the payment link."]};
+const SCALE={"Cap2Map":["One signed college pilot is your case study for the next ten.","Win one community college, track every student's result, then send this same room to the rest of Virginia's community colleges."],
+ "Gap2Hired":["Workforce boards buy in cohorts and renew every grant cycle.","Land one board, report participant results, and use it to reach neighboring regions."],
+ "Tired2Hired":["Churches and employers bring groups you'd never reach one by one.","One ministry or employer group becomes the referral source for the next."],
+ "Position2Hired":["Every one-on-one client is a testimonial and a referral.","Ask each finished client for a review and one introduction; that fills the calendar without ads."]};
+let srIdx=0,srDoc={videos:{},links:{}},assetsApi=null;
+function srPkg(){return $("sr-pkg").value||"Cap2Map";}
+function slideEl(s,mini){const [tone,k,h,bul]=s;const d=el("div",{class:"slide"+(tone?" "+tone:"")},el("span",{class:"k"},k),el(mini?"strong":"h3",{class:mini?"":null},h));
+  if(mini){d.querySelector("strong").style.cssText="font-size:clamp(10px,9cqi,15px);line-height:1.2";return d;}
+  if(bul&&bul.length>1){const ul=el("ul");bul.forEach(b=>ul.append(el("li",null,b)));d.append(ul);}else if(bul&&bul[0])d.append(el("p",null,bul[0]));return d;}
+function drawSlide(target,anim){const D=DECKS[srPkg()];const s=D.slides[srIdx];const box=$(target);box.replaceChildren(slideEl(s));if(anim)box.firstChild.classList.add("slide-swap");}
+function renderSales(){if(!$("sr-pkg").options.length)Object.keys(DECKS).forEach(k=>$("sr-pkg").append(el("option",{value:k},k+" · "+DECKS[k].aud)));
+  const p=srPkg(),D=DECKS[p];
+  const who=$("sr-who"),keep=who.value;who.replaceChildren(el("option",{value:""},"Choose a prospect"));
+  contacts.filter(c=>!["Lost"].includes(c.stage)).sort((a,b)=>(b.program===p)-(a.program===p)||(Number(b.fit)||0)-(Number(a.fit)||0)).slice(0,200).forEach(c=>who.append(el("option",{value:c.id},c.name+(c.contactPerson?" · "+c.contactPerson:""))));
+  who.value=keep;
+  if(srIdx>=D.slides.length)srIdx=0;drawSlide("sr-slide");
+  $("sr-count").textContent=D.slides.length+" slides";$("sr-pos").textContent=`${srIdx+1} / ${D.slides.length}`;
+  const th=$("sr-thumbs");th.replaceChildren();D.slides.forEach((s,i)=>th.append(el("button",{type:"button","aria-label":"Slide "+(i+1),"aria-current":String(i===srIdx),onclick:()=>{srIdx=i;renderSales();drawSlide("sr-slide",true);}},slideEl(s,true))));
+  const v=(srDoc.videos||{})[p];const vid=$("sr-video");
+  if(v&&v.url&&/^\/_blob\//.test(v.url)){if(vid.getAttribute("src")!==v.url)vid.src=v.url;vid.hidden=false;$("sr-vempty").hidden=true;}
+  else{vid.hidden=true;vid.removeAttribute("src");$("sr-vempty").hidden=false;$("sr-vtitle").textContent=D.video[0];$("sr-vsub").textContent=D.video[1];}
+  $("sr-upload").hidden=!assetsApi;
+  const L=(srDoc.links||{})[p]||{};if(document.activeElement!==$("sr-decklink"))$("sr-decklink").value=L.deck||"";if(document.activeElement!==$("sr-videolink"))$("sr-videolink").value=L.video||"";
+  const t=$("sr-talk");t.replaceChildren();TALK[p].forEach(x=>t.append(el("li",null,x)));
+  $("sr-scale").textContent=SCALE[p][0];$("sr-scale2").textContent=SCALE[p][1];}
+$("sr-pkg").addEventListener("change",()=>{srIdx=0;renderSales();$("sr-planout").replaceChildren();});
+$("sr-prev").onclick=()=>{const n=DECKS[srPkg()].slides.length;srIdx=(srIdx-1+n)%n;renderSales();drawSlide("sr-slide",true);};
+$("sr-next").onclick=()=>{const n=DECKS[srPkg()].slides.length;srIdx=(srIdx+1)%n;renderSales();drawSlide("sr-slide",true);};
+async function saveSR(){if(db){try{await db.doc("settings/salesroom").set(srDoc);}catch(e){say("Couldn't save: "+(e.code||"error"));}}}
+["deck","video"].forEach(k=>$("sr-"+k+"link").addEventListener("change",()=>{const p=srPkg();const raw=$("sr-"+k+"link").value.trim();const u=raw?safeUrl(raw):"";if(raw&&!u){say("Links need to start with https://");return;}srDoc.links=srDoc.links||{};srDoc.links[p]={...(srDoc.links[p]||{}),[k]:u};saveSR();say("Saved for "+p+".");}));
+$("sr-upload").onclick=()=>$("sr-file").click();
+$("sr-file").addEventListener("change",async()=>{const f=$("sr-file").files[0];if(!f||!assetsApi)return;if(f.size>20*1024*1024){say("That video is over 20 MB. Trim it, or upload it to YouTube or Loom and paste the link.");return;}
+  const b=$("sr-upload");b.disabled=true;b.textContent="Uploading…";
+  try{const r=await assetsApi.upload(f);const p=srPkg();srDoc.videos=srDoc.videos||{};srDoc.videos[p]={id:r.id,url:r.url,name:f.name,at:Date.now()};await saveSR();renderSales();say("Demo video saved for "+p+".");}
+  catch(e){say("Couldn't upload that video. Try an MP4 under 20 MB.");}
+  finally{b.disabled=false;b.textContent="Upload your demo video";$("sr-file").value="";}});
+$("sr-email").onclick=()=>{const p=srPkg(),id=$("sr-who").value;const c=contacts.find(x=>x.id===id);if(!c){$("sr-who").focus();say("Choose a prospect first.");return;}
+  const L=(srDoc.links||{})[p]||{};const lines=[];if(L.video)lines.push("Two-minute overview video: "+L.video);if(L.deck)lines.push("Short deck: "+L.deck);
+  startEmail(c.id,"");$("m-subject").value=`${p} for ${c.type==="Organization"?c.name:(c.org||"you")}`;
+  $("m-body").value=`Hi ${firstName(c)},\n\nAs promised, here's a quick look at ${p}${p==="Position2Hired"?"":" and how a pilot would work for "+(c.type==="Organization"?c.name:(c.org||"your team"))}.\n\n${lines.length?lines.join("\n")+"\n\n":""}Would you have 20 minutes next week to talk through it?\n\nThank you,\nQuentel Smith\nClear2Career · clear2career.com`;
+  if(!lines.length)say("Add your deck or video link in the Sales Room so it goes in the email.");};
+// present mode
+function openPresent(){$("present").hidden=false;drawPresent();$("pr-next").focus();}
+function drawPresent(anim){const n=DECKS[srPkg()].slides.length;drawSlide("pr-slide",anim);$("pr-pos").textContent=`${srIdx+1} / ${n}`;}
+function prStep(d){const n=DECKS[srPkg()].slides.length;srIdx=Math.min(n-1,Math.max(0,srIdx+d));drawPresent(true);}
+$("sr-present").onclick=openPresent;$("pr-prev").onclick=()=>prStep(-1);$("pr-next").onclick=()=>prStep(1);
+$("pr-close").onclick=()=>{$("present").hidden=true;renderSales();$("sr-present").focus();};
+document.addEventListener("keydown",e=>{if($("present").hidden)return;if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();prStep(1);}else if(e.key==="ArrowLeft"){e.preventDefault();prStep(-1);}else if(e.key==="Escape"){$("pr-close").click();}});
+$("sr-plan").onclick=async()=>{if(!sample){say("The growth plan needs Claude, which isn't available in this view.");return;}
+  const b=$("sr-plan"),out=$("sr-planout");b.disabled=true;out.replaceChildren(el("span",null,"Building your plan…"));
+  const won=contacts.filter(c=>c.stage==="Won");const data={program:srPkg(),clientsWon:won.length,revenueWon:won.reduce((s,c)=>s+(Number(c.value)||0),0),openDeals:contacts.filter(c=>!["Won","Lost"].includes(c.stage)).map(c=>({name:c.name,program:c.program,stage:c.stage,value:c.value,fit:c.fit})).slice(0,80),unworkedLeads:leads.filter(l=>!l.addedContactId).length,postsLast30:posts.filter(p=>p.status==="Posted").length};
+  try{const r=await sample.json(`You are a growth strategist for Clear2Career, a solo-founder career-services company in Richmond, VA (Quentel Smith). Programs: Position2Hired (one-on-one, from $497), and group seat bundles: Cap2Map (colleges/schools), Gap2Hired (workforce boards/reentry), Tired2Hired (employers, churches, professional groups). Goal: grow from a few clients to a multi-million-dollar business by selling group programs to organizations.
+Focus program: ${srPkg()}. CRM data: ${JSON.stringify(data)}
+Give a practical scaling plan grounded in this data. Never invent results, clients or statistics. Reply with only JSON: {"stages":[{"name":"stage name, e.g. First pilot","target":"concrete, measurable target","moves":["2-3 specific actions"]}] (exactly 3 stages: now, next 90 days, next 12 months),"risk":"the biggest risk to watch"}`,{modelTier:"complex",cache:false});
+    out.replaceChildren();(Array.isArray(r.stages)?r.stages.slice(0,3):[]).forEach(s=>{const ul=el("ul");(Array.isArray(s.moves)?s.moves:[]).slice(0,3).forEach(m=>ul.append(el("li",null,String(m))));out.append(el("div",null,el("strong",null,String(s.name||"")),el("div",null,String(s.target||"")),ul));});
+    if(r.risk)out.append(el("div",{class:"avoid"},"Watch: "+String(r.risk)));}
+  catch(e){out.replaceChildren(el("span",null,e.code==="not_granted"?"Claude wasn't allowed for this page.":"Couldn't build the plan. Try again."));}
+  finally{b.disabled=false;}};
+setInterval(()=>{renderFocus();renderShell();},60000);
+render();
+</script>
